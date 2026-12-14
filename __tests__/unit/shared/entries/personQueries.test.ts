@@ -7,6 +7,7 @@ import {
   aggregateForPerson,
   entriesForPerson,
 } from '../../../../shared/entries/personQueries';
+import { resolveGardenPresentation } from '../../../../shared/garden/growthStage';
 import type { MoodEntry } from '../../../../types';
 import { Status } from '../../../../types';
 
@@ -126,5 +127,43 @@ describe('aggregateForPerson', () => {
     expect(agg.latestTimestamp).toBe(40);
     expect(agg.growthStage).toBe('seedling');
     expect(agg.person).toBe('Mom');
+  });
+
+  /**
+   * T-28-01 / STAGE-02: soft-deleted rows must not inflate the wilt history gate.
+   * Visible: 4 ACTIVE unresolved → seed (gate <5).
+   * If soft-deletes were counted: entryCount 6 + rate 0 → wilt (false positive).
+   */
+  it('T-28-01: soft-deleted entries do not inflate wilt gate via aggregate → presentation', () => {
+    const entries = [
+      base({ id: 'v1', people: ['Mom'], status: Status.ACTIVE, timestamp: 10 }),
+      base({ id: 'v2', people: ['Mom'], status: Status.ACTIVE, timestamp: 20 }),
+      base({ id: 'v3', people: ['Mom'], status: Status.ACTIVE, timestamp: 30 }),
+      base({ id: 'v4', people: ['Mom'], status: Status.ACTIVE, timestamp: 40 }),
+      base({
+        id: 'soft1',
+        people: ['Mom'],
+        status: Status.ACTIVE,
+        timestamp: 50,
+        deletedAt: 1,
+      }),
+      base({
+        id: 'soft2',
+        people: ['Mom'],
+        status: Status.ACTIVE,
+        timestamp: 60,
+        deletedAt: 2,
+      }),
+    ];
+    const agg = aggregateForPerson(entries, 'Mom');
+    expect(agg.entryCount).toBe(4);
+    expect(agg.resolveRate).toBe(0);
+
+    const { presentation } = resolveGardenPresentation({
+      resolveRate: agg.resolveRate,
+      entryCount: agg.entryCount,
+    });
+    expect(presentation).toBe('seed');
+    expect(presentation).not.toBe('wilt');
   });
 });
