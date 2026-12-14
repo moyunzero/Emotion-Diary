@@ -107,37 +107,6 @@ export const getMoodFlowerStatus = (level: number | null, t: InsightsT) => {
   return t('utils.flowerStatus.seed');
 };
 
-// 获取花盆状态
-export const getFlowerPotStatus = (
-  resolveRate: number,
-  colors: {
-    bloomingColor: string;
-    growingColor: string;
-    needWaterColor: string;
-  },
-  t: InsightsT,
-) => {
-  if (resolveRate >= 0.7) {
-    return {
-      status: 'blooming',
-      label: t('utils.potStatus.blooming'),
-      color: colors.bloomingColor,
-    };
-  } else if (resolveRate >= 0.3) {
-    return {
-      status: 'growing',
-      label: t('utils.potStatus.growing'),
-      color: colors.growingColor,
-    };
-  } else {
-    return {
-      status: 'needWater',
-      label: t('utils.potStatus.needWater'),
-      color: colors.needWaterColor,
-    };
-  }
-};
-
 // 获取成长阶段（stage id 来自 shared/garden；label/icon 留在 UI）
 export const getGrowthStage = (rate: number, t: InsightsT) => {
   const stage = growthStageFromRate(rate);
