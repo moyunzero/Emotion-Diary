@@ -1,9 +1,14 @@
 /**
  * Wave 0 RED — shared/garden/growthStage
  * SC-4 thresholds: seed / sprout(0.2) / seedling(0.4) / bud(0.6) / bloom(0.8)
+ * Phase 28: resolveGardenPresentation gate / hysteresis / empty≠wilt
  */
 
-import { growthStageFromRate } from '../../../../shared/garden/growthStage';
+import {
+  growthStageFromRate,
+  resolveGardenPresentation,
+  type GardenPresentationId,
+} from '../../../../shared/garden/growthStage';
 
 describe('growthStageFromRate', () => {
   it('null / undefined / 0 → seed', () => {
@@ -25,5 +30,68 @@ describe('growthStageFromRate', () => {
     expect(growthStageFromRate(0.399)).toBe('sprout');
     expect(growthStageFromRate(0.599)).toBe('seedling');
     expect(growthStageFromRate(0.799)).toBe('bud');
+  });
+});
+
+describe('resolveGardenPresentation', () => {
+  it('entryCount 0 → presentation empty; leftWilt false (D-03)', () => {
+    const result = resolveGardenPresentation({
+      resolveRate: 0,
+      entryCount: 0,
+    });
+    expect(result.presentation).toBe('empty');
+    expect(result.leftWilt).toBe(false);
+    expect(result.engineStage).toBe('seed');
+  });
+
+  it('entryCount 4, resolveRate 0 → seed not wilt (D-04 gate)', () => {
+    const result = resolveGardenPresentation({
+      resolveRate: 0,
+      entryCount: 4,
+    });
+    expect(result.presentation).toBe('seed');
+    expect(result.leftWilt).toBe(false);
+  });
+
+  it('entryCount 6, resolveRate 0.1, previous null → wilt (D-04)', () => {
+    const result = resolveGardenPresentation({
+      resolveRate: 0.1,
+      entryCount: 6,
+      previousPresentation: null,
+    });
+    expect(result.presentation).toBe('wilt');
+    expect(result.leftWilt).toBe(false);
+    expect(result.engineStage).toBe('seed');
+  });
+
+  it('hysteresis sequence [0.15, 0.25, 0.25, 0.32] leaves wilt only at 0.32 (D-05)', () => {
+    const rates = [0.15, 0.25, 0.25, 0.32];
+    let previous: GardenPresentationId | null = 'wilt';
+    const presentations: GardenPresentationId[] = [];
+    const leftFlags: boolean[] = [];
+
+    for (const resolveRate of rates) {
+      const result = resolveGardenPresentation({
+        resolveRate,
+        entryCount: 6,
+        previousPresentation: previous,
+      });
+      presentations.push(result.presentation);
+      leftFlags.push(result.leftWilt);
+      previous = result.presentation;
+    }
+
+    expect(presentations).toEqual(['wilt', 'wilt', 'wilt', 'sprout']);
+    expect(leftFlags).toEqual([false, false, false, true]);
+  });
+
+  it('nullish resolveRate normalizes like growthStageFromRate (?? 0)', () => {
+    const result = resolveGardenPresentation({
+      // callers may pass nullish; API accepts number but clamp path uses ?? 0
+      resolveRate: null as unknown as number,
+      entryCount: 6,
+    });
+    expect(result.presentation).toBe('wilt');
+    expect(result.engineStage).toBe('seed');
   });
 });
