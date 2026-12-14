@@ -178,9 +178,16 @@
     "growthStage": {
       "seed": "Seed",
       "sprout": "Sprout",
-      "seedling": "Seedling",
+      "seedling": "Quiet growth",
       "bud": "Bud",
       "bloom": "Bloom"
+    },
+    "presentation": {
+      "empty": "Quiet empty",
+      "wilt": "Wilt",
+      "revive": "Revive",
+      "wiltSubtitle": "A dry, tangled weather inside",
+      "emptyInvite": "Not growing yet — you can write whenever you're ready"
     }
   }
 }

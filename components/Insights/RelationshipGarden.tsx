@@ -5,8 +5,9 @@ import {
   aggregateForPerson,
   listDistinctPeople,
 } from '@/shared/entries/personQueries';
+import type { GardenPresentationId } from '@/shared/garden/growthStage';
 import { type Href, useRouter } from 'expo-router';
-import { Droplets, Flower2, Leaf, Sprout } from 'lucide-react-native';
+import { Droplets, Sprout } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,24 +15,12 @@ import { DESIGN_TOKENS } from '@/constants/colors';
 import { MoodEntry } from '../../types';
 import { AppButton } from '../ui/AppButton';
 import { getInsightsColors } from './constants';
-import { getFlowerPotStatus } from './utils';
+import { getGardenPresentationView } from './utils';
 import { buildRelationshipPotA11yLabel } from './relationshipPotA11y';
 
 interface RelationshipGardenProps {
   readonly entries: MoodEntry[];
 }
-
-// 辅助函数：根据状态渲染对应的图标
-const renderPotIcon = (status: string, color: string) => {
-  switch (status) {
-    case 'blooming':
-      return <Flower2 size={24} color={color} />;
-    case 'growing':
-      return <Leaf size={24} color={color} />;
-    default:
-      return <Droplets size={24} color={color} />;
-  }
-};
 
 const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entries }) => {
   const { t } = useTranslation('insights');
@@ -88,7 +77,7 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
           paddingVertical: 4,
         },
         potItemPressed: {
-          backgroundColor: insightsColors.needWaterColor + '14',
+          backgroundColor: insightsColors.wiltDustColor + '14',
         },
         pot: {
           width: 56,
@@ -142,6 +131,7 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
   );
 
   // Phase 13 helpers — soft-delete / person contract; sort by latest activity (D-21)
+  // Phase 28: include entryCount for wilt history gate (D-04)
   const relationshipData = useMemo(() => {
     return listDistinctPeople(entries)
       .map((name) => {
@@ -149,6 +139,7 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
         return {
           name,
           resolveRate: agg.resolveRate,
+          entryCount: agg.entryCount,
           latestTimestamp: agg.latestTimestamp,
         };
       })
@@ -158,11 +149,14 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
       .slice(0, 5);
   }, [entries]);
 
-  const potPalette = useMemo(
+  const presentationPalette = useMemo(
     () => ({
       bloomingColor: insightsColors.bloomingColor,
       growingColor: insightsColors.growingColor,
-      needWaterColor: insightsColors.needWaterColor,
+      // Seed uses burn/growing path for Phase 28 light-map; ΔE vs wilt dust (D-16)
+      seedColor: insightsColors.growingColor,
+      wiltDustColor: insightsColors.wiltDustColor,
+      emptyPotColor: insightsColors.emptyPotColor,
     }),
     [insightsColors],
   );
@@ -202,7 +196,16 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
       
       <View style={styles.potsContainer}>
         {relationshipData.map((person) => {
-          const potStatus = getFlowerPotStatus(person.resolveRate, potPalette, t);
+          const view = getGardenPresentationView(
+            {
+              resolveRate: person.resolveRate,
+              entryCount: person.entryCount,
+              previousPresentation: null as GardenPresentationId | null,
+            },
+            presentationPalette,
+            t,
+          );
+          const Icon = view.icon;
           const displayName = resolvePeopleLabel(person.name);
           return (
             <Pressable
@@ -221,28 +224,28 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
               accessibilityRole="button"
               accessibilityLabel={buildRelationshipPotA11yLabel(
                 displayName,
-                potStatus.label,
+                view.label,
               )}
               accessibilityHint={t('relationship.potA11yHint', { name: displayName })}
               testID={`relationship-garden-pot-${person.name}`}
             >
-              {/* 花盆图标 — resolveRate drives growth visual only (D-20) */}
-              <View style={[styles.pot, { backgroundColor: potStatus.color + '30' }]}>
-                {renderPotIcon(potStatus.status, potStatus.color)}
+              {/* 花盆图标 — presentation SSoT (STAGE-01); no Droplets on stage chrome */}
+              <View style={[styles.pot, { backgroundColor: view.color + '30' }]}>
+                <Icon size={24} color={view.color} />
               </View>
               {/* 人名 */}
               <Text style={styles.personName} numberOfLines={1}>
                 {displayName}
               </Text>
               {/* 生长态标签（无 X/Y 和解 — D-20） */}
-              <View style={[styles.statusBadge, { backgroundColor: potStatus.color + '20' }]}>
+              <View style={[styles.statusBadge, { backgroundColor: view.color + '20' }]}>
                 <Text
-                  style={[styles.statusText, { color: potStatus.color }]}
+                  style={[styles.statusText, { color: view.color }]}
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.75}
                 >
-                  {potStatus.label}
+                  {view.label}
                 </Text>
               </View>
             </Pressable>

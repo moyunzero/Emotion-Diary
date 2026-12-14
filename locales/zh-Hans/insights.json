@@ -177,10 +177,17 @@
     },
     "growthStage": {
       "seed": "种子",
-      "sprout": "发芽",
-      "seedling": "幼苗",
-      "bud": "花苞",
-      "bloom": "开花"
+      "sprout": "萌芽",
+      "seedling": "安静生长",
+      "bud": "含苞",
+      "bloom": "盛开"
+    },
+    "presentation": {
+      "empty": "安静空态",
+      "wilt": "枯萎",
+      "revive": "回春",
+      "wiltSubtitle": "心里有点干涩纠结",
+      "emptyInvite": "还没开始生长，随时可以记一笔"
     }
   }
 }
