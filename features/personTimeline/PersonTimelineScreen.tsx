@@ -5,9 +5,10 @@
 import { AppScreenShell } from "@/components/AppScreenShell";
 import EntryCard from "@/components/EntryCard/EntryCard";
 import { getInsightsColors } from "@/components/Insights/constants";
-import { getFlowerPotStatus } from "@/components/Insights/utils";
+import { getGardenPresentationView } from "@/components/Insights/utils";
 import { OnThisDayPersonSlot } from "@/components/onThisDay/OnThisDayPersonSlot";
 import { resolvePeopleLabel } from "@/i18n/resolvePresetLabel";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useThemeStyles } from "@/hooks/useThemeStyles";
 import { preparePlaybackAudioMode } from "@/shared/audio/coordinator";
 import { forceCancelRecording } from "@/shared/audio/recordingCoordinator";
@@ -17,6 +18,7 @@ import {
   entriesForPerson,
 } from "@/shared/entries/personQueries";
 import { formatRecentActivityLabel } from "@/shared/formatting";
+import type { GardenPresentationId } from "@/shared/garden/growthStage";
 import { useAppStore } from "@/store/useAppStore";
 import type { MoodEntry } from "@/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
@@ -25,8 +27,8 @@ import {
   useLocalSearchParams,
   useRouter,
 } from "expo-router";
-import { Droplets, Flower2, Leaf, Sprout } from "lucide-react-native";
-import { useCallback, useMemo } from "react";
+import { Sprout } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Text,
@@ -37,22 +39,15 @@ import {
 import { normalizePersonParam } from "./normalizePersonParam";
 import { createPersonTimelineStyles } from "./personTimeline.styles";
 
-function renderPotIcon(status: string, color: string) {
-  switch (status) {
-    case "blooming":
-      return <Flower2 size={36} color={color} />;
-    case "growing":
-      return <Leaf size={36} color={color} />;
-    default:
-      return <Droplets size={36} color={color} />;
-  }
-}
+/** Transient 回春 duration (D-06 / UI-SPEC): 6 seconds — parity with RelationshipGarden. */
+const REVIVE_LABEL_MS = 6000;
 
 export function PersonTimelineScreen() {
   const router = useRouter();
   const { t } = useTranslation("personTimeline");
   const { t: tInsights } = useTranslation("insights");
   const { width, height } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
   const { colors } = useThemeStyles();
   const insightsColors = useMemo(
     () => getInsightsColors(colors),
@@ -70,6 +65,21 @@ export function PersonTimelineScreen() {
     person?: string | string[];
   }>();
   const person = normalizePersonParam(personRaw);
+
+  /** Caller-owned hysteresis memory (D-15); remount clears dead-zone memory. */
+  const [previousPresentation, setPreviousPresentation] =
+    useState<GardenPresentationId | null>(null);
+  const [showingRevive, setShowingRevive] = useState(false);
+  const reviveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (reviveTimerRef.current) {
+        clearTimeout(reviveTimerRef.current);
+        reviveTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const timeline = useMemo(
     () => (person ? entriesForPerson(entries, person) : []),
@@ -100,18 +110,52 @@ export function PersonTimelineScreen() {
     }, []),
   );
 
-  const potStatus = useMemo(() => {
+  const presentationPalette = useMemo(
+    () => ({
+      bloomingColor: insightsColors.bloomingColor,
+      growingColor: insightsColors.growingColor,
+      // Seed uses burn/growing path for Phase 28 light-map; ΔE vs wilt dust (D-16)
+      seedColor: insightsColors.growingColor,
+      wiltDustColor: insightsColors.wiltDustColor,
+      emptyPotColor: insightsColors.emptyPotColor,
+    }),
+    [insightsColors],
+  );
+
+  const presentationView = useMemo(() => {
     if (!aggregate) return null;
-    return getFlowerPotStatus(
-      aggregate.resolveRate,
+    return getGardenPresentationView(
       {
-        bloomingColor: insightsColors.bloomingColor,
-        growingColor: insightsColors.growingColor,
-        needWaterColor: insightsColors.needWaterColor,
+        resolveRate: aggregate.resolveRate,
+        entryCount: aggregate.entryCount,
+        previousPresentation,
       },
+      presentationPalette,
       tInsights,
     );
-  }, [aggregate, tInsights, insightsColors]);
+  }, [aggregate, previousPresentation, presentationPalette, tInsights]);
+
+  // Sync hysteresis memory + start transient 回春 when leaving wilt (D-06/D-15)
+  useEffect(() => {
+    if (!presentationView) return;
+
+    setPreviousPresentation((prev) =>
+      prev === presentationView.presentation
+        ? prev
+        : presentationView.presentation,
+    );
+
+    if (!presentationView.leftWilt) return;
+
+    setShowingRevive(true);
+    if (reviveTimerRef.current) {
+      clearTimeout(reviveTimerRef.current);
+    }
+    reviveTimerRef.current = setTimeout(() => {
+      setShowingRevive(false);
+      reviveTimerRef.current = null;
+    }, REVIVE_LABEL_MS);
+  }, [presentationView]);
 
   const latestLabel = useMemo(() => {
     if (!aggregate) return t("metrics.emDash");
@@ -160,25 +204,40 @@ export function PersonTimelineScreen() {
   const keyExtractor = useCallback((item: MoodEntry) => item.id, []);
 
   const listHeader = useMemo(() => {
-    if (!aggregate || !potStatus) return null;
+    if (!aggregate || !presentationView) return null;
+    const displayLabel = showingRevive
+      ? presentationView.reviveLabel
+      : presentationView.label;
+    const displayColor = showingRevive
+      ? insightsColors.bloomingColor
+      : presentationView.color;
+    const Icon = presentationView.icon;
+    // Soft opacity wash on revive; reduce-motion → plain text swap (no scale)
+    const potOpacity = showingRevive && !reduceMotion ? 0.92 : 1;
     return (
       <View>
         <View style={styles.hero} testID="person-timeline-hero">
           <View
-            style={[styles.pot, { backgroundColor: `${potStatus.color}52` }]}
+            style={[
+              styles.pot,
+              {
+                backgroundColor: `${displayColor}52`,
+                opacity: potOpacity,
+              },
+            ]}
             accessibilityRole="image"
-            accessibilityLabel={potStatus.label}
+            accessibilityLabel={displayLabel}
           >
-            {renderPotIcon(potStatus.status, potStatus.color)}
+            <Icon size={36} color={displayColor} />
           </View>
           <Text style={styles.personName} numberOfLines={1}>
             {displayName}
           </Text>
           <View
-            style={[styles.ribbon, { backgroundColor: `${potStatus.color}59` }]}
+            style={[styles.ribbon, { backgroundColor: `${displayColor}59` }]}
           >
-            <Text style={[styles.ribbonText, { color: potStatus.color }]}>
-              {potStatus.label}
+            <Text style={[styles.ribbonText, { color: displayColor }]}>
+              {displayLabel}
             </Text>
           </View>
         </View>
@@ -198,7 +257,7 @@ export function PersonTimelineScreen() {
           <View style={styles.metricDivider} />
           <View style={styles.metricCell}>
             <Text style={styles.metricValue} numberOfLines={1}>
-              {potStatus.label}
+              {displayLabel}
             </Text>
             <Text style={styles.metricKey}>{t("metrics.pot")}</Text>
           </View>
@@ -212,7 +271,18 @@ export function PersonTimelineScreen() {
         ) : null}
       </View>
     );
-  }, [aggregate, potStatus, displayName, latestLabel, otd, styles, t]);
+  }, [
+    aggregate,
+    presentationView,
+    showingRevive,
+    insightsColors.bloomingColor,
+    reduceMotion,
+    displayName,
+    latestLabel,
+    otd,
+    styles,
+    t,
+  ]);
 
   const shellProps = {
     title: t("screen.title"),
