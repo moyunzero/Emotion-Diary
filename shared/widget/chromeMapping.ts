@@ -21,13 +21,13 @@ export const WIDGET_WEATHER_ICON_KEYS = {
   { readonly sf: string; readonly material: string }
 >;
 
-/** Bilingual growth stage titles (mirrors Insights utils.growthStage). */
+/** Bilingual growth stage titles (mirrors Insights utils.growthStage; D-08/D-09). */
 export const WIDGET_GROWTH_STAGE_TITLES = {
   seed: { zh: '种子', en: 'Seed' },
-  sprout: { zh: '发芽', en: 'Sprout' },
-  seedling: { zh: '幼苗', en: 'Seedling' },
-  bud: { zh: '花苞', en: 'Bud' },
-  bloom: { zh: '开花', en: 'Bloom' },
+  sprout: { zh: '萌芽', en: 'Sprout' },
+  seedling: { zh: '安静生长', en: 'Quiet growth' },
+  bud: { zh: '含苞', en: 'Bud' },
+  bloom: { zh: '盛开', en: 'Bloom' },
 } as const satisfies Record<
   GrowthStageId,
   { readonly zh: string; readonly en: string }
