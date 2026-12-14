@@ -170,11 +170,6 @@
       "4": "有点蔫",
       "5": "多照料自己"
     },
-    "potStatus": {
-      "blooming": "盛开中",
-      "growing": "正在生长",
-      "needWater": "等你照料"
-    },
     "growthStage": {
       "seed": "种子",
       "sprout": "萌芽",
@@ -187,7 +182,10 @@
       "wilt": "枯萎",
       "revive": "回春",
       "wiltSubtitle": "心里有点干涩纠结",
-      "emptyInvite": "还没开始生长，随时可以记一笔"
+      "emptyHeading": "还没开始生长",
+      "emptyBody": "随时可以记一笔",
+      "emptyInvite": "还没开始生长，随时可以记一笔",
+      "stageUnavailable": "暂时读不到阶段，返回再试"
     }
   }
 }

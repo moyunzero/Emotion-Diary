@@ -68,8 +68,8 @@
     "empty": {
       "title": "No relationship seeds yet",
       "hint": "Add people when you record",
-      "cta": "Go record",
-      "ctaA11y": "Go record"
+      "cta": "Write an entry",
+      "ctaA11y": "Write an entry"
     },
     "potA11yHint": "View {{name}}'s emotion timeline",
     "healedCount": "{{resolved}}/{{total}} done"
@@ -170,11 +170,6 @@
       "4": "A little wilted",
       "5": "Extra care today"
     },
-    "potStatus": {
-      "blooming": "In full bloom",
-      "growing": "Still growing",
-      "needWater": "Waiting for care"
-    },
     "growthStage": {
       "seed": "Seed",
       "sprout": "Sprout",
@@ -186,8 +181,11 @@
       "empty": "Quiet empty",
       "wilt": "Wilt",
       "revive": "Revive",
-      "wiltSubtitle": "A dry, tangled weather inside",
-      "emptyInvite": "Not growing yet — you can write whenever you're ready"
+      "wiltSubtitle": "A dry tangle inside",
+      "emptyHeading": "Growth hasn't started",
+      "emptyBody": "A note anytime is enough",
+      "emptyInvite": "Growth hasn't started — a note anytime is enough",
+      "stageUnavailable": "Can't read this stage — go back and try again"
     }
   }
 }
