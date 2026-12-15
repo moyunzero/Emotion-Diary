@@ -94,4 +94,33 @@ describe('resolveGardenPresentation', () => {
     expect(result.presentation).toBe('wilt');
     expect(result.engineStage).toBe('seed');
   });
+
+  // G-28-2 / 28-05: leave-wilt vs dead-zone (D-05 locked at resolveRate >= 0.3)
+  it('wilt memory + rate jump to >= 0.3 → leftWilt true (回春 arming)', () => {
+    const result = resolveGardenPresentation({
+      resolveRate: 0.32,
+      entryCount: 10,
+      previousPresentation: 'wilt',
+    });
+    expect(result.presentation).not.toBe('wilt');
+    expect(result.leftWilt).toBe(true);
+  });
+
+  it('wilt memory + insufficient rate bump (< 0.3) → stays wilt, leftWilt false', () => {
+    const fromZero = resolveGardenPresentation({
+      resolveRate: 0.1,
+      entryCount: 10,
+      previousPresentation: 'wilt',
+    });
+    expect(fromZero.presentation).toBe('wilt');
+    expect(fromZero.leftWilt).toBe(false);
+
+    const nearGate = resolveGardenPresentation({
+      resolveRate: 0.25,
+      entryCount: 10,
+      previousPresentation: 'wilt',
+    });
+    expect(nearGate.presentation).toBe('wilt');
+    expect(nearGate.leftWilt).toBe(false);
+  });
 });

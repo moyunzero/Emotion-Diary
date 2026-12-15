@@ -67,4 +67,16 @@ describe('shouldArmStillWiltProgressFeedback', () => {
       }),
     ).toBe(false);
   });
+
+  // Cross-link G-28-2: insufficient leave-wilt bump → feedback path, not revive
+  it('insufficient leave-wilt bump (0 → 0.1) arms feedback helper, not leftWilt', () => {
+    expect(
+      shouldArmStillWiltProgressFeedback({
+        leftWilt: false,
+        presentation: 'wilt',
+        priorResolveRate: 0,
+        nextResolveRate: 0.1,
+      }),
+    ).toBe(true);
+  });
 });
