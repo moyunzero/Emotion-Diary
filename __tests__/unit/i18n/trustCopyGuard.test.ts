@@ -28,6 +28,7 @@ const ZH_BANNED = [
   "低风险",
   "提前做好准备",
   "回来浇浇水",
+  "你应该",
 ] as const;
 
 const EN_BANNED = [
@@ -44,6 +45,7 @@ const EN_BANNED = [
   "plan ahead",
   "give it a little water",
   "water your inner garden",
+  "you should",
 ] as const;
 
 function collectLeafStrings(
