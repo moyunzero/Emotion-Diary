@@ -43,6 +43,8 @@ export function createPersonTimelineStyles(
     },
     hero: {
       alignItems: "center",
+      justifyContent: "center",
+      minHeight: Math.max(280, Math.round(height * 0.52)),
       paddingTop: S.sm,
       paddingBottom: S.lg,
       backgroundColor: PAGE_BG_END,
@@ -51,8 +53,8 @@ export function createPersonTimelineStyles(
       marginBottom: S.lg,
     },
     pot: {
-      width: 88,
-      height: 88,
+      width: 112,
+      height: 112,
       borderRadius: DESIGN_TOKENS.borderRadius.full,
       alignItems: "center",
       justifyContent: "center",
@@ -67,6 +69,7 @@ export function createPersonTimelineStyles(
       color: TEXT,
       textAlign: "center",
       marginBottom: S.sm,
+      paddingHorizontal: S.md,
     },
     ribbon: {
       paddingHorizontal: S.md,
@@ -158,6 +161,21 @@ export function createPersonTimelineStyles(
       letterSpacing: 0.6,
       marginBottom: S.sm,
       paddingHorizontal: 2,
+    },
+    /** Quiet scent CTA — accent brandPressed text, not stage colors (UI-SPEC). */
+    scrollToDiaryCta: {
+      alignSelf: "flex-start",
+      minHeight: 44,
+      justifyContent: "center",
+      paddingVertical: S.xs,
+      paddingHorizontal: 2,
+      marginBottom: S.sm,
+    },
+    scrollToDiaryCtaText: {
+      fontSize: 14,
+      fontWeight: "400",
+      lineHeight: 20,
+      color: colors.brandPressed,
     },
     row: {
       flexDirection: "row",

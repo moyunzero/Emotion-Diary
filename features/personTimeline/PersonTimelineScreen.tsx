@@ -25,7 +25,11 @@ import { buildPersonMentalMap } from "@/shared/garden/personMentalMap";
 import { shouldArmStillWiltProgressFeedback } from "@/shared/garden/stillWiltProgressFeedback";
 import { useAppStore } from "@/store/useAppStore";
 import type { MoodEntry } from "@/types";
-import { FlashList, type ListRenderItem } from "@shopify/flash-list";
+import {
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from "@shopify/flash-list";
 import {
   useFocusEffect,
   useLocalSearchParams,
@@ -77,6 +81,10 @@ export function PersonTimelineScreen() {
     useState<GardenPresentationId | null>(null);
   const [showingRevive, setShowingRevive] = useState(false);
   const reviveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** FlashList ref — scent CTA scrolls; 29-04 reuses for editor restore. */
+  const listRef = useRef<FlashListRef<MoodEntry>>(null);
+  /** Y of「时光轨迹」block inside ListHeader — scrollToDiary target. */
+  const diarySectionOffsetRef = useRef(0);
   /** Prior resolveRate for still-wilt progress feedback; null until first paint. */
   const priorResolveRateRef = useRef<number | null>(null);
   const [stillWiltToast, setStillWiltToast] = useState<{
@@ -229,6 +237,14 @@ export function PersonTimelineScreen() {
     router.push("/record");
   }, [router]);
 
+  const handleScrollToDiary = useCallback(() => {
+    const offset = diarySectionOffsetRef.current;
+    listRef.current?.scrollToOffset({
+      offset: Math.max(0, offset),
+      animated: true,
+    });
+  }, []);
+
   const renderItem = useCallback<ListRenderItem<MoodEntry>>(
     ({ item }) => (
       <View style={styles.row}>
@@ -290,9 +306,13 @@ export function PersonTimelineScreen() {
               displayLabel,
             )}
           >
-            <Icon size={36} color={displayColor} />
+            <Icon size={48} color={displayColor} />
           </View>
-          <Text style={styles.personName} numberOfLines={1}>
+          <Text
+            style={styles.personName}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
             {displayName}
           </Text>
           <View
@@ -343,16 +363,26 @@ export function PersonTimelineScreen() {
             </Text>
             <Text style={styles.metricKey}>{t("metrics.latest")}</Text>
           </View>
-          <View style={styles.metricDivider} />
-          <View style={styles.metricCell}>
-            <Text style={styles.metricValue} numberOfLines={1}>
-              {displayLabel}
-            </Text>
-            <Text style={styles.metricKey}>{t("metrics.pot")}</Text>
-          </View>
         </View>
 
-        <Text style={styles.sectionLabel}>{t("section.timeline")}</Text>
+        <View
+          onLayout={(e) => {
+            diarySectionOffsetRef.current = e.nativeEvent.layout.y;
+          }}
+        >
+          <Text style={styles.sectionLabel}>{t("section.timeline")}</Text>
+          <TouchableOpacity
+            style={styles.scrollToDiaryCta}
+            onPress={handleScrollToDiary}
+            accessibilityRole="button"
+            accessibilityLabel={t("mentalMap.scrollToDiary")}
+            testID="person-timeline-scroll-to-diary"
+          >
+            <Text style={styles.scrollToDiaryCtaText}>
+              {t("mentalMap.scrollToDiary")}
+            </Text>
+          </TouchableOpacity>
+        </View>
         {otd.length > 0 ? (
           <View testID="person-timeline-otd-slot">
             <OnThisDayPersonSlot entries={otd.slice(0, 3)} />
@@ -371,6 +401,7 @@ export function PersonTimelineScreen() {
     displayName,
     latestLabel,
     otd,
+    handleScrollToDiary,
     styles,
     t,
     tInsights,
@@ -435,6 +466,7 @@ export function PersonTimelineScreen() {
       <View style={styles.screenContent}>
         <View style={styles.listWrap}>
           <FlashList
+            ref={listRef}
             data={timeline}
             keyExtractor={keyExtractor}
             renderItem={renderItem}
