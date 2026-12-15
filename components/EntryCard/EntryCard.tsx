@@ -66,6 +66,8 @@ type ResolvePhase = "idle" | "confirm" | "ceremony";
 interface EntryCardProps {
   entry: MoodEntry;
   onBurn?: (id: string) => void;
+  /** Optional: parent list continuity (e.g. D-10 scroll restore after editor). */
+  onEditModalVisibleChange?: (visible: boolean) => void;
 }
 
 // 确保Android LayoutAnimation配置生效（在应用启动时执行）
@@ -141,7 +143,11 @@ const makeImageFromView = async (
  * Displays a single mood entry with options to edit, resolve, or burn.
  * Uses React.memo with a custom comparison function for performance optimization.
  */
-const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
+const EntryCardComponent: React.FC<EntryCardProps> = ({
+  entry,
+  onBurn,
+  onEditModalVisibleChange,
+}) => {
   const { t } = useTranslation("dashboard");
   const { width, height } = useWindowDimensions();
   const { colors } = useThemeStyles();
@@ -428,6 +434,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
     triggerHaptic("light");
     useAppStore.getState().stopAudio();
     setIsEditModalVisible(true);
+    onEditModalVisibleChange?.(true);
   };
 
   /** D-40: system ActionSheet Edit/Delete/Cancel — Delete still goes through confirmAlert */
@@ -758,7 +765,10 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
       <EditEntryModal
         entry={entry}
         visible={isEditModalVisible}
-        onClose={() => setIsEditModalVisible(false)}
+        onClose={() => {
+          setIsEditModalVisible(false);
+          onEditModalVisibleChange?.(false);
+        }}
         onSuccess={() => {
           triggerHaptic("success");
           setIsExpanded(false);
@@ -795,7 +805,8 @@ const areEntryCardPropsEqual = (
       prevProps.entry.deadline !== nextProps.entry.deadline ||
       prevProps.entry.burnedAt !== nextProps.entry.burnedAt ||
       prevProps.entry.resolvedAt !== nextProps.entry.resolvedAt ||
-      prevProps.onBurn !== nextProps.onBurn
+      prevProps.onBurn !== nextProps.onBurn ||
+      prevProps.onEditModalVisibleChange !== nextProps.onEditModalVisibleChange
     ) {
       return false;
     }

@@ -39,6 +39,8 @@ import { Sprout } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   Text,
   TouchableOpacity,
   View,
@@ -85,6 +87,13 @@ export function PersonTimelineScreen() {
   const listRef = useRef<FlashListRef<MoodEntry>>(null);
   /** Y of「时光轨迹」block inside ListHeader — scrollToDiary target. */
   const diarySectionOffsetRef = useRef(0);
+  /** D-10: stashed list contentOffset.y (onScroll). */
+  const scrollOffsetYRef = useRef(0);
+  /**
+   * D-10 vs D-11: arm only while EntryCard editor is open on an already-focused
+   * timeline. Cold open / first mount leave this false so offset stays 0 (MAP-01).
+   */
+  const restoreAfterEditorRef = useRef(false);
   /** Prior resolveRate for still-wilt progress feedback; null until first paint. */
   const priorResolveRateRef = useRef<number | null>(null);
   const [stillWiltToast, setStillWiltToast] = useState<{
@@ -245,13 +254,45 @@ export function PersonTimelineScreen() {
     });
   }, []);
 
+  /** D-10: stash contentOffset.y while browsing (throttle via scrollEventThrottle). */
+  const handleListScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      scrollOffsetYRef.current = e.nativeEvent.contentOffset.y;
+    },
+    [],
+  );
+
+  /**
+   * D-10: on editor close, restore stashed offset (animated: false).
+   * D-11: only when restoreAfterEditor was armed — cold open never restores.
+   */
+  const handleEditModalVisibleChange = useCallback((visible: boolean) => {
+    if (visible) {
+      restoreAfterEditorRef.current = true;
+      return;
+    }
+    if (!restoreAfterEditorRef.current) return;
+    restoreAfterEditorRef.current = false;
+    const offset = scrollOffsetYRef.current;
+    requestAnimationFrame(() => {
+      listRef.current?.scrollToOffset({
+        offset: Math.max(0, offset),
+        animated: false,
+      });
+    });
+  }, []);
+
   const renderItem = useCallback<ListRenderItem<MoodEntry>>(
     ({ item }) => (
       <View style={styles.rowCard}>
-        <EntryCard entry={item} onBurn={handleBurn} />
+        <EntryCard
+          entry={item}
+          onBurn={handleBurn}
+          onEditModalVisibleChange={handleEditModalVisibleChange}
+        />
       </View>
     ),
-    [handleBurn, styles],
+    [handleBurn, handleEditModalVisibleChange, styles],
   );
 
   const keyExtractor = useCallback((item: MoodEntry) => item.id, []);
@@ -467,6 +508,8 @@ export function PersonTimelineScreen() {
             ListHeaderComponent={listHeader}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
+            onScroll={handleListScroll}
+            scrollEventThrottle={16}
           />
         </View>
       </View>
