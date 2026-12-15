@@ -247,14 +247,8 @@ export function PersonTimelineScreen() {
 
   const renderItem = useCallback<ListRenderItem<MoodEntry>>(
     ({ item }) => (
-      <View style={styles.row}>
-        <View style={styles.spineCol}>
-          <View style={styles.spineLine} />
-          <View style={styles.spineDot} />
-        </View>
-        <View style={styles.rowCard}>
-          <EntryCard entry={item} onBurn={handleBurn} />
-        </View>
+      <View style={styles.rowCard}>
+        <EntryCard entry={item} onBurn={handleBurn} />
       </View>
     ),
     [handleBurn, styles],
