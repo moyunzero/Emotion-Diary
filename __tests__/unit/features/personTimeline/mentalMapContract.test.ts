@@ -68,3 +68,120 @@ describe('mentalMapContract MAP-02 spine-off (D-04)', () => {
     expect(timeline).not.toMatch(/spineCol/);
   });
 });
+
+describe('mentalMapContract MAP-01 Layout A (29-03-T1)', () => {
+  it('tall hero minHeight uses Math.max(280, height*0.52) and pot is 112 (D-01)', () => {
+    const styles = readRepoFile(
+      'features/personTimeline/personTimeline.styles.ts',
+    );
+    expect(styles).toMatch(
+      /minHeight:\s*Math\.max\(\s*280\s*,\s*Math\.round\(\s*height\s*\*\s*0\.52\s*\)\s*\)/,
+    );
+    expect(styles).toMatch(/width:\s*112/);
+    expect(styles).toMatch(/height:\s*112/);
+  });
+
+  it('FlashListRef + listRef + scrollToDiary CTA wired to scrollToOffset (D-02)', () => {
+    const timeline = readRepoFile(
+      'features/personTimeline/PersonTimelineScreen.tsx',
+    );
+    expect(timeline).toMatch(/FlashListRef/);
+    expect(timeline).toMatch(/listRef\s*=\s*useRef<\s*FlashListRef/);
+    expect(timeline).toMatch(/ref=\{listRef\}/);
+    expect(timeline).toMatch(/mentalMap\.scrollToDiary/);
+    expect(timeline).toMatch(/handleScrollToDiary/);
+    // Scent CTA must call scrollToOffset — not decorative
+    const scrollToDiaryHandler = timeline.match(
+      /const handleScrollToDiary\s*=\s*useCallback\(\s*\(\)\s*=>\s*\{([\s\S]*?)\}\s*,\s*\[\s*\]\s*\)/,
+    )?.[1];
+    expect(scrollToDiaryHandler).toBeTruthy();
+    expect(scrollToDiaryHandler!).toMatch(
+      /listRef\.current\?\.scrollToOffset/,
+    );
+  });
+
+  it('metric strip has no pot-status third cell (metrics.pot absent)', () => {
+    const timeline = readRepoFile(
+      'features/personTimeline/PersonTimelineScreen.tsx',
+    );
+    expect(timeline).toMatch(/metrics\.count/);
+    expect(timeline).toMatch(/metrics\.latest/);
+    expect(timeline).not.toMatch(/metrics\.pot/);
+  });
+});
+
+describe('mentalMapContract MAP-02 scroll restore D-10/D-11 (29-04-T1)', () => {
+  it('onScroll stashes contentOffset.y into scrollOffsetYRef', () => {
+    const timeline = readRepoFile(
+      'features/personTimeline/PersonTimelineScreen.tsx',
+    );
+    expect(timeline).toMatch(/scrollOffsetYRef\s*=\s*useRef\(\s*0\s*\)/);
+    expect(timeline).toMatch(/onScroll=\{handleListScroll\}/);
+    const handleListScroll = timeline.match(
+      /const handleListScroll\s*=\s*useCallback\(\s*\([\s\S]*?\)\s*=>\s*\{([\s\S]*?)\}\s*,\s*\[\s*\]\s*\)/,
+    )?.[1];
+    expect(handleListScroll).toBeTruthy();
+    expect(handleListScroll!).toMatch(
+      /scrollOffsetYRef\.current\s*=\s*e\.nativeEvent\.contentOffset\.y/,
+    );
+  });
+
+  it('restoreAfterEditorRef arms on edit-open and disarms + scrollToOffset on close (D-10)', () => {
+    const timeline = readRepoFile(
+      'features/personTimeline/PersonTimelineScreen.tsx',
+    );
+    // Cold-open starts disarmed (D-11) — flag must init false
+    expect(timeline).toMatch(
+      /restoreAfterEditorRef\s*=\s*useRef\(\s*false\s*\)/,
+    );
+    expect(timeline).toMatch(
+      /onEditModalVisibleChange=\{handleEditModalVisibleChange\}/,
+    );
+
+    const handler = timeline.match(
+      /const handleEditModalVisibleChange\s*=\s*useCallback\(\s*\(visible:\s*boolean\)\s*=>\s*\{([\s\S]*?)\}\s*,\s*\[\s*\]\s*\)/,
+    )?.[1];
+    expect(handler).toBeTruthy();
+    const body = handler!;
+
+    // Arm on open
+    expect(body).toMatch(
+      /if\s*\(\s*visible\s*\)\s*\{[\s\S]*?restoreAfterEditorRef\.current\s*=\s*true/,
+    );
+
+    // Disarm gate before restore — cold-open never restores without arm
+    expect(body).toMatch(
+      /if\s*\(\s*!\s*restoreAfterEditorRef\.current\s*\)\s*return/,
+    );
+    expect(body).toMatch(/restoreAfterEditorRef\.current\s*=\s*false/);
+
+    // Close path restores stashed offset (animated: false for continuity)
+    expect(body).toMatch(/scrollOffsetYRef\.current/);
+    expect(body).toMatch(
+      /listRef\.current\?\.scrollToOffset\(\s*\{[\s\S]*?animated:\s*false/,
+    );
+  });
+
+  it('cold-open path does not auto-restore without arm (D-11)', () => {
+    const timeline = readRepoFile(
+      'features/personTimeline/PersonTimelineScreen.tsx',
+    );
+    // Flag starts false; no mount effect that scrollToOffset-restores unconditionally
+    expect(timeline).toMatch(
+      /restoreAfterEditorRef\s*=\s*useRef\(\s*false\s*\)/,
+    );
+    const mountEffects = [
+      ...timeline.matchAll(
+        /useEffect\(\s*\(\)\s*=>\s*\{([\s\S]*?)\}\s*,\s*\[[^\]]*\]\s*\)/g,
+      ),
+    ].map((m) => m[1]);
+    for (const effectBody of mountEffects) {
+      expect(effectBody).not.toMatch(/scrollToOffset/);
+      expect(effectBody).not.toMatch(/restoreAfterEditorRef/);
+    }
+    // Close path must early-return when not armed (already asserted above; keep explicit)
+    expect(timeline).toMatch(
+      /if\s*\(\s*!\s*restoreAfterEditorRef\.current\s*\)\s*return/,
+    );
+  });
+});
