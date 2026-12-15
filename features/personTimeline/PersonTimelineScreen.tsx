@@ -7,6 +7,7 @@ import EntryCard from "@/components/EntryCard/EntryCard";
 import { getInsightsColors } from "@/components/Insights/constants";
 import { getGardenPresentationView } from "@/components/Insights/utils";
 import { OnThisDayPersonSlot } from "@/components/onThisDay/OnThisDayPersonSlot";
+import { Toast } from "@/components/Toast";
 import { resolvePeopleLabel } from "@/i18n/resolvePresetLabel";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { useThemeStyles } from "@/hooks/useThemeStyles";
@@ -19,6 +20,7 @@ import {
 } from "@/shared/entries/personQueries";
 import { formatRecentActivityLabel } from "@/shared/formatting";
 import type { GardenPresentationId } from "@/shared/garden/growthStage";
+import { shouldArmStillWiltProgressFeedback } from "@/shared/garden/stillWiltProgressFeedback";
 import { useAppStore } from "@/store/useAppStore";
 import type { MoodEntry } from "@/types";
 import { FlashList, type ListRenderItem } from "@shopify/flash-list";
@@ -41,6 +43,8 @@ import { createPersonTimelineStyles } from "./personTimeline.styles";
 
 /** Transient 回春 duration (D-06 / UI-SPEC): 6 seconds — parity with RelationshipGarden. */
 const REVIVE_LABEL_MS = 6000;
+/** Light still-wilt progress toast (G-28-2) — shorter than revive chrome. */
+const STILL_WILT_PROGRESS_TOAST_MS = 2500;
 
 export function PersonTimelineScreen() {
   const router = useRouter();
@@ -71,6 +75,13 @@ export function PersonTimelineScreen() {
     useState<GardenPresentationId | null>(null);
   const [showingRevive, setShowingRevive] = useState(false);
   const reviveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Prior resolveRate for still-wilt progress feedback; null until first paint. */
+  const priorResolveRateRef = useRef<number | null>(null);
+  const [stillWiltToast, setStillWiltToast] = useState<{
+    message: string;
+    type: "info";
+    duration: number;
+  } | null>(null);
 
   useEffect(() => {
     return () => {
@@ -135,9 +146,9 @@ export function PersonTimelineScreen() {
     );
   }, [aggregate, previousPresentation, presentationPalette, tInsights]);
 
-  // Sync hysteresis memory + start transient 回春 when leaving wilt (D-06/D-15)
+  // Sync hysteresis memory + 回春 (leftWilt) or still-wilt progress toast (G-28-2)
   useEffect(() => {
-    if (!presentationView) return;
+    if (!presentationView || !aggregate) return;
 
     setPreviousPresentation((prev) =>
       prev === presentationView.presentation
@@ -145,17 +156,39 @@ export function PersonTimelineScreen() {
         : presentationView.presentation,
     );
 
-    if (!presentationView.leftWilt) return;
+    const priorRate = priorResolveRateRef.current;
+    const nextRate = aggregate.resolveRate;
 
-    setShowingRevive(true);
-    if (reviveTimerRef.current) {
-      clearTimeout(reviveTimerRef.current);
+    if (presentationView.leftWilt) {
+      setShowingRevive(true);
+      if (reviveTimerRef.current) {
+        clearTimeout(reviveTimerRef.current);
+      }
+      reviveTimerRef.current = setTimeout(() => {
+        setShowingRevive(false);
+        reviveTimerRef.current = null;
+      }, REVIVE_LABEL_MS);
+      priorResolveRateRef.current = nextRate;
+      return;
     }
-    reviveTimerRef.current = setTimeout(() => {
-      setShowingRevive(false);
-      reviveTimerRef.current = null;
-    }, REVIVE_LABEL_MS);
-  }, [presentationView]);
+
+    if (
+      shouldArmStillWiltProgressFeedback({
+        leftWilt: presentationView.leftWilt,
+        presentation: presentationView.presentation,
+        priorResolveRate: priorRate,
+        nextResolveRate: nextRate,
+      })
+    ) {
+      setStillWiltToast({
+        message: t("feedback.stillWiltProgress"),
+        type: "info",
+        duration: STILL_WILT_PROGRESS_TOAST_MS,
+      });
+    }
+
+    priorResolveRateRef.current = nextRate;
+  }, [presentationView, aggregate, t]);
 
   const latestLabel = useMemo(() => {
     if (!aggregate) return t("metrics.emDash");
@@ -352,6 +385,14 @@ export function PersonTimelineScreen() {
           />
         </View>
       </View>
+      {stillWiltToast ? (
+        <Toast
+          message={stillWiltToast.message}
+          type={stillWiltToast.type}
+          duration={stillWiltToast.duration}
+          onHide={() => setStillWiltToast(null)}
+        />
+      ) : null}
     </AppScreenShell>
   );
 }

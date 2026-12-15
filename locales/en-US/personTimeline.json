@@ -31,5 +31,8 @@
     "title": "Timeline unavailable",
     "body": "Go back and try again. If it still fails, restart the app and retry.",
     "action": "Back to garden"
+  },
+  "feedback": {
+    "stillWiltProgress": "That reconciliation is noted; this bond is warming slowly"
   }
 }

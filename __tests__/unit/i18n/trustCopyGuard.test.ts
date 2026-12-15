@@ -12,6 +12,8 @@ import zhReview from "@/locales/zh-Hans/review.json";
 import enReview from "@/locales/en-US/review.json";
 import zhRetention from "@/locales/zh-Hans/retention.json";
 import enRetention from "@/locales/en-US/retention.json";
+import zhPersonTimeline from "@/locales/zh-Hans/personTimeline.json";
+import enPersonTimeline from "@/locales/en-US/personTimeline.json";
 
 const ZH_BANNED = [
   "解决率",
@@ -105,17 +107,18 @@ const NAMESPACES: Array<{
   { name: "ai", zh: zhAi, en: enAi },
   { name: "review", zh: zhReview, en: enReview },
   { name: "retention", zh: zhRetention, en: enRetention },
+  { name: "personTimeline", zh: zhPersonTimeline, en: enPersonTimeline },
 ];
 
 describe("trustCopyGuard — banned guilt/scoring phrases", () => {
-  it("zh-Hans dashboard/insights/ai/review/retention have no banned substrings", () => {
+  it("zh-Hans dashboard/insights/ai/review/retention/personTimeline have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, zh }) =>
       findBannedHits(name, zh, ZH_BANNED, false),
     );
     expect(hits).toEqual([]);
   });
 
-  it("en-US dashboard/insights/ai/review/retention have no banned substrings", () => {
+  it("en-US dashboard/insights/ai/review/retention/personTimeline have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, en }) =>
       findBannedHits(name, en, EN_BANNED, true),
     );

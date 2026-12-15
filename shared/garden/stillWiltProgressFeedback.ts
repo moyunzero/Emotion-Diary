@@ -5,12 +5,14 @@
 
 import type { GardenPresentationId } from './growthStage';
 
-export function shouldArmStillWiltProgressFeedback(_input: {
+export function shouldArmStillWiltProgressFeedback(input: {
   leftWilt: boolean;
   presentation: GardenPresentationId;
   priorResolveRate: number | null;
   nextResolveRate: number;
 }): boolean {
-  // RED stub — always false until GREEN
-  return false;
+  if (input.leftWilt) return false;
+  if (input.presentation !== 'wilt') return false;
+  if (input.priorResolveRate == null) return false;
+  return input.nextResolveRate > input.priorResolveRate;
 }
