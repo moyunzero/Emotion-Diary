@@ -34,5 +34,17 @@
   },
   "feedback": {
     "stillWiltProgress": "That reconciliation is noted; this bond is warming slowly"
+  },
+  "mentalMap": {
+    "summary": "You once noted {{count}} entries; lately mostly {{weather}}.",
+    "summarySparse": "You once noted {{count}} entries.",
+    "temperature": "Temperature · {{label}}",
+    "weather": {
+      "sunny": "Mild / fair",
+      "cloudy": "Cool / overcast",
+      "rainy": "Damp / rainy",
+      "stormy": "Heavy / stormy"
+    },
+    "scrollToDiary": "Scroll to diary"
   }
 }

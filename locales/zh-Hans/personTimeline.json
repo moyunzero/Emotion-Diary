@@ -34,5 +34,17 @@
   },
   "feedback": {
     "stillWiltProgress": "和解有记下；这段关系还在慢慢回暖"
+  },
+  "mentalMap": {
+    "summary": "你曾经记下 {{count}} 笔；最近多是{{weather}}。",
+    "summarySparse": "你曾经记下 {{count}} 笔。",
+    "temperature": "温度 · {{label}}",
+    "weather": {
+      "sunny": "偏暖",
+      "cloudy": "微凉",
+      "rainy": "偏湿",
+      "stormy": "闷热纠结"
+    },
+    "scrollToDiary": "下滑看日记"
   }
 }

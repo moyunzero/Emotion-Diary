@@ -1,10 +1,10 @@
 import {
-  CloudOff,
   Flower2,
   Leaf,
   Sprout,
   Sun,
   TreeDeciduous,
+  WheatOff,
 } from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import React from 'react';
@@ -25,7 +25,7 @@ type StageIcon =
   | typeof TreeDeciduous
   | typeof Leaf
   | typeof Sprout
-  | typeof CloudOff;
+  | typeof WheatOff;
 
 const GROWTH_STAGE_ICONS: Record<GrowthStageId, StageIcon> = {
   bloom: Flower2,
@@ -37,7 +37,7 @@ const GROWTH_STAGE_ICONS: Record<GrowthStageId, StageIcon> = {
 
 const PRESENTATION_ICONS: Record<GardenPresentationId, StageIcon> = {
   ...GROWTH_STAGE_ICONS,
-  wilt: CloudOff,
+  wilt: WheatOff,
   empty: Sprout,
 };
 

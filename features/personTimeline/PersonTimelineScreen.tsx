@@ -5,6 +5,7 @@
 import { AppScreenShell } from "@/components/AppScreenShell";
 import EntryCard from "@/components/EntryCard/EntryCard";
 import { getInsightsColors } from "@/components/Insights/constants";
+import { buildRelationshipPotA11yLabel } from "@/components/Insights/relationshipPotA11y";
 import { getGardenPresentationView } from "@/components/Insights/utils";
 import { OnThisDayPersonSlot } from "@/components/onThisDay/OnThisDayPersonSlot";
 import { Toast } from "@/components/Toast";
@@ -20,6 +21,7 @@ import {
 } from "@/shared/entries/personQueries";
 import { formatRecentActivityLabel } from "@/shared/formatting";
 import type { GardenPresentationId } from "@/shared/garden/growthStage";
+import { buildPersonMentalMap } from "@/shared/garden/personMentalMap";
 import { shouldArmStillWiltProgressFeedback } from "@/shared/garden/stillWiltProgressFeedback";
 import { useAppStore } from "@/store/useAppStore";
 import type { MoodEntry } from "@/types";
@@ -200,6 +202,14 @@ export function PersonTimelineScreen() {
     );
   }, [aggregate, effectiveLocale, t]);
 
+  const mentalMap = useMemo(() => {
+    if (!presentationView) return null;
+    return buildPersonMentalMap({
+      entries: timeline,
+      presentation: presentationView.presentation,
+    });
+  }, [timeline, presentationView]);
+
   const displayName = person ? resolvePeopleLabel(person) : "";
 
   const handleBurn = useCallback((_id: string) => {
@@ -237,7 +247,7 @@ export function PersonTimelineScreen() {
   const keyExtractor = useCallback((item: MoodEntry) => item.id, []);
 
   const listHeader = useMemo(() => {
-    if (!aggregate || !presentationView) return null;
+    if (!aggregate || !presentationView || !mentalMap) return null;
     const displayLabel = showingRevive
       ? presentationView.reviveLabel
       : presentationView.label;
@@ -247,6 +257,22 @@ export function PersonTimelineScreen() {
     const Icon = presentationView.icon;
     // Soft opacity wash on revive; reduce-motion → plain text swap (no scale)
     const potOpacity = showingRevive && !reduceMotion ? 0.92 : 1;
+    const weatherLabel =
+      mentalMap.weatherMode != null
+        ? t(`mentalMap.weather.${mentalMap.weatherMode}`)
+        : null;
+    const summaryText =
+      weatherLabel != null
+        ? t("mentalMap.summary", {
+            count: mentalMap.entryCount,
+            weather: weatherLabel,
+          })
+        : t("mentalMap.summarySparse", { count: mentalMap.entryCount });
+    const temperatureText =
+      weatherLabel != null
+        ? t("mentalMap.temperature", { label: weatherLabel })
+        : null;
+    const showWiltSubtitle = presentationView.presentation === "wilt";
     return (
       <View>
         <View style={styles.hero} testID="person-timeline-hero">
@@ -259,7 +285,10 @@ export function PersonTimelineScreen() {
               },
             ]}
             accessibilityRole="image"
-            accessibilityLabel={displayLabel}
+            accessibilityLabel={buildRelationshipPotA11yLabel(
+              displayName,
+              displayLabel,
+            )}
           >
             <Icon size={36} color={displayColor} />
           </View>
@@ -273,6 +302,33 @@ export function PersonTimelineScreen() {
               {displayLabel}
             </Text>
           </View>
+          <Text
+            style={styles.mentalMapSummary}
+            numberOfLines={3}
+            testID="person-timeline-mental-map-summary"
+          >
+            {summaryText}
+          </Text>
+          {showWiltSubtitle ? (
+            <Text
+              style={[
+                styles.wiltSubtitle,
+                { color: insightsColors.wiltDustColor },
+              ]}
+              numberOfLines={2}
+              testID="person-timeline-wilt-subtitle"
+            >
+              {tInsights("utils.presentation.wiltSubtitle")}
+            </Text>
+          ) : null}
+          {temperatureText != null ? (
+            <View
+              style={styles.temperaturePill}
+              testID="person-timeline-temperature"
+            >
+              <Text style={styles.temperaturePillText}>{temperatureText}</Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.metricStrip} testID="person-timeline-metrics">
@@ -307,14 +363,17 @@ export function PersonTimelineScreen() {
   }, [
     aggregate,
     presentationView,
+    mentalMap,
     showingRevive,
     insightsColors.bloomingColor,
+    insightsColors.wiltDustColor,
     reduceMotion,
     displayName,
     latestLabel,
     otd,
     styles,
     t,
+    tInsights,
   ]);
 
   const shellProps = {
