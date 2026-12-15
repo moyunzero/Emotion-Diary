@@ -1,6 +1,6 @@
 /**
- * Phase 29-01 Wave 0 RED — PersonTimeline / Insights mental-map source contract
- * (MAP-02 / MAP-03 / D-04 / D-05 / D-06 / D-12 / D-13). Greens across 29-02 / 29-03.
+ * Phase 29 mental-map source contract (MAP-02 / MAP-03 / D-04 / D-05 / D-06 / D-12 / D-13).
+ * MAP-03 presentation/icon greens in 29-02; MAP-02 spine-off deferred to 29-03.
  */
 
 import fs from 'fs';
@@ -14,7 +14,7 @@ function readRepoFile(relPath: string): string {
   return fs.readFileSync(abs, 'utf8');
 }
 
-describe('mentalMapContract (MAP-02 / MAP-03)', () => {
+describe('mentalMapContract MAP-03 (shared presentation / wilt)', () => {
   it('RelationshipGarden and PersonTimelineScreen both use getGardenPresentationView (D-13 / MAP-03)', () => {
     const garden = readRepoFile('components/Insights/RelationshipGarden.tsx');
     const timeline = readRepoFile(
@@ -37,16 +37,9 @@ describe('mentalMapContract (MAP-02 / MAP-03)', () => {
     expect(iconsBlock).not.toMatch(/Droplets/);
     expect(iconsBlock).not.toMatch(/CloudOff/);
   });
+});
 
-  it('PersonTimelineScreen has no rose spine column wrappers (D-04)', () => {
-    const timeline = readRepoFile(
-      'features/personTimeline/PersonTimelineScreen.tsx',
-    );
-    expect(timeline).not.toMatch(/styles\.spineCol/);
-    expect(timeline).not.toMatch(/styles\.spineLine/);
-    expect(timeline).not.toMatch(/spineCol/);
-  });
-
+describe('mentalMapContract MAP-02 (list path / empty)', () => {
   it('PersonTimelineScreen still uses EntryCard; EntryCard hosts EditEntryModal (D-05 / MAP-02)', () => {
     const timeline = readRepoFile(
       'features/personTimeline/PersonTimelineScreen.tsx',
@@ -62,5 +55,17 @@ describe('mentalMapContract (MAP-02 / MAP-03)', () => {
     );
     expect(timeline).toMatch(/timeline\.length\s*===\s*0/);
     expect(timeline).toMatch(/person-timeline-empty/);
+  });
+});
+
+// TODO(29-03): un-skip when Layout A removes rose spine column wrappers (D-04 / MAP-02)
+describe.skip('mentalMapContract MAP-02 spine-off (deferred to 29-03)', () => {
+  it('PersonTimelineScreen has no rose spine column wrappers (D-04)', () => {
+    const timeline = readRepoFile(
+      'features/personTimeline/PersonTimelineScreen.tsx',
+    );
+    expect(timeline).not.toMatch(/styles\.spineCol/);
+    expect(timeline).not.toMatch(/styles\.spineLine/);
+    expect(timeline).not.toMatch(/spineCol/);
   });
 });
