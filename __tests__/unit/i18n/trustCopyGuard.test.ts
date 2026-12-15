@@ -111,6 +111,11 @@ const NAMESPACES: Array<{
 ];
 
 describe("trustCopyGuard — banned guilt/scoring phrases", () => {
+  it("banlists include coach 你应该 / you should (D-02 mental-map)", () => {
+    expect((ZH_BANNED as readonly string[]).includes("你应该")).toBe(true);
+    expect((EN_BANNED as readonly string[]).includes("you should")).toBe(true);
+  });
+
   it("zh-Hans dashboard/insights/ai/review/retention/personTimeline have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, zh }) =>
       findBannedHits(name, zh, ZH_BANNED, false),
