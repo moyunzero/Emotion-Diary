@@ -1,6 +1,6 @@
 /**
  * Phase 29 mental-map source contract (MAP-02 / MAP-03 / D-04 / D-05 / D-06 / D-12 / D-13).
- * MAP-03 presentation/icon greens in 29-02; MAP-02 spine-off deferred to 29-03.
+ * MAP-03 presentation/icon greens in 29-02; MAP-02 spine-off asserts in 29-03.
  */
 
 import fs from 'fs';
@@ -58,8 +58,7 @@ describe('mentalMapContract MAP-02 (list path / empty)', () => {
   });
 });
 
-// TODO(29-03): un-skip when Layout A removes rose spine column wrappers (D-04 / MAP-02)
-describe.skip('mentalMapContract MAP-02 spine-off (deferred to 29-03)', () => {
+describe('mentalMapContract MAP-02 spine-off (D-04)', () => {
   it('PersonTimelineScreen has no rose spine column wrappers (D-04)', () => {
     const timeline = readRepoFile(
       'features/personTimeline/PersonTimelineScreen.tsx',
