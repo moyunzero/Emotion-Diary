@@ -58,6 +58,7 @@ export function PersonTimelineScreen() {
   const router = useRouter();
   const { t } = useTranslation("personTimeline");
   const { t: tInsights } = useTranslation("insights");
+  const { t: tDashboard } = useTranslation("dashboard");
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
   const { colors } = useThemeStyles();
@@ -99,6 +100,12 @@ export function PersonTimelineScreen() {
   const [stillWiltToast, setStillWiltToast] = useState<{
     message: string;
     type: "info";
+    duration: number;
+  } | null>(null);
+  /** Soft-delete success toast — parent-hosted so it survives EntryCard unmount (D-01..D-03). */
+  const [recycleToast, setRecycleToast] = useState<{
+    message: string;
+    type: "success";
     duration: number;
   } | null>(null);
 
@@ -233,6 +240,14 @@ export function PersonTimelineScreen() {
     // EntryCard owns burnEntry; noop for Dashboard API compatibility
   }, []);
 
+  const handleMovedToRecycle = useCallback(() => {
+    setRecycleToast({
+      message: tDashboard("alerts.moveToRecycle.success"),
+      type: "success",
+      duration: 2500,
+    });
+  }, [tDashboard]);
+
   const handleBack = useCallback(() => {
     if (router.canGoBack()) {
       router.back();
@@ -289,10 +304,11 @@ export function PersonTimelineScreen() {
           entry={item}
           onBurn={handleBurn}
           onEditModalVisibleChange={handleEditModalVisibleChange}
+          onMovedToRecycle={handleMovedToRecycle}
         />
       </View>
     ),
-    [handleBurn, handleEditModalVisibleChange, styles],
+    [handleBurn, handleEditModalVisibleChange, handleMovedToRecycle, styles],
   );
 
   const keyExtractor = useCallback((item: MoodEntry) => item.id, []);
@@ -519,6 +535,14 @@ export function PersonTimelineScreen() {
           type={stillWiltToast.type}
           duration={stillWiltToast.duration}
           onHide={() => setStillWiltToast(null)}
+        />
+      ) : null}
+      {recycleToast ? (
+        <Toast
+          message={recycleToast.message}
+          type={recycleToast.type}
+          duration={recycleToast.duration}
+          onHide={() => setRecycleToast(null)}
         />
       ) : null}
     </AppScreenShell>
