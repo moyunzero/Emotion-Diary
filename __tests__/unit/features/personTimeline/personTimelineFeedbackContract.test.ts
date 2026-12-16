@@ -61,6 +61,17 @@ describe('personTimelineFeedbackContract A (recycle mastery Toast)', () => {
     expect(timeline).toMatch(/const\s+\[stillWiltToast,\s*setStillWiltToast\]/);
   });
 
+  it('mounts recycleToast on empty timeline path (CR-01 / last-entry soft-delete)', () => {
+    const timeline = src();
+    const emptyIdx = timeline.indexOf('person-timeline-empty');
+    expect(emptyIdx).toBeGreaterThan(-1);
+    // Between empty marker and the populated FlashList return, Toast must still host recycleToast
+    const afterEmpty = timeline.slice(emptyIdx);
+    const flashIdx = afterEmpty.indexOf('FlashList');
+    const emptyRegion = flashIdx === -1 ? afterEmpty : afterEmpty.slice(0, flashIdx);
+    expect(emptyRegion).toMatch(/recycleToast\s*\?/);
+  });
+
   it('uses dashboard alerts.moveToRecycle.success via tDashboard (D-04)', () => {
     const timeline = src();
     expect(timeline).toMatch(/useTranslation\s*\(\s*["']dashboard["']\s*\)/);

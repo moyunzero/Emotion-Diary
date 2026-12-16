@@ -508,6 +508,15 @@ export function PersonTimelineScreen() {
             <Text style={styles.emptyCtaText}>{t("empty.timeline.cta")}</Text>
           </TouchableOpacity>
         </View>
+        {/* Hosted outside empty body so last-entry soft-delete Toast still mounts (CR-01). */}
+        {recycleToast ? (
+          <Toast
+            message={recycleToast.message}
+            type={recycleToast.type}
+            duration={recycleToast.duration}
+            onHide={() => setRecycleToast(null)}
+          />
+        ) : null}
       </AppScreenShell>
     );
   }
