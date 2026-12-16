@@ -7,6 +7,7 @@ import {
   growthStageFromRate,
   type GrowthStageId,
 } from '../shared/garden/growthStage';
+import { computeResolveRate } from '../shared/garden/computeResolveRate';
 import { MoodEntry } from '../types';
 
 export { computeResolveRate } from '../shared/garden/computeResolveRate';
