@@ -50,15 +50,17 @@ describe('moreAccordion — garden 更多回看 (FLOW-04 / D-22)', () => {
     );
   });
 
-  it('pending count sits after CareCountLine and before the More accordion', () => {
+  // Wave 0 RED (EASE-03 / D-01): first-screen pending KPI must be gone; Care → More adjacent
+  it('has no first-screen pending KPI; Care sits before More', () => {
+    expect(insightsSource).not.toMatch(/insights-pending-count/);
     const careIdx = insightsSource.indexOf('<CareCountLine');
-    const pendingIdx = insightsSource.indexOf('insights-pending-count');
     const moreIdx = insightsSource.indexOf('insights-more-accordion');
-    expect(pendingIdx).toBeGreaterThan(careIdx);
-    expect(pendingIdx).toBeLessThan(moreIdx);
+    expect(careIdx).toBeGreaterThan(-1);
+    expect(moreIdx).toBeGreaterThan(careIdx);
     expect(insightsSource.slice(careIdx, moreIdx)).not.toMatch(/HealingProgress/);
   });
 });
+
 
 describe('moreAccordion — deferred + forecast under More (D-22 / D-26)', () => {
   it('InsightsDeferredSections mounts HealingProgress, review CTA, EmotionForecastSection', () => {
