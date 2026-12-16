@@ -1,4 +1,3 @@
-import { countPendingEntries } from "@/shared/entries/dashboardFilter";
 import { excludeSoftDeletedEntries } from "@/shared/entries/visibility";
 import { DESIGN_TOKENS } from "@/constants/colors";
 import { useThemeStyles } from "@/hooks/useThemeStyles";
@@ -60,31 +59,6 @@ const InsightsComponent: React.FC = () => {
   );
   const entries = useAppStore((state) => state.entries);
   const responsive = useResponsiveStyles();
-  const pendingStyles = useMemo(
-    () =>
-      StyleSheet.create({
-        row: {
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: DESIGN_TOKENS.spacing.sm,
-          marginBottom: responsive.spacing.cardGap,
-          paddingVertical: responsive.padding.card * 0.6,
-          paddingHorizontal: responsive.padding.card,
-        },
-        digit: {
-          fontSize: responsive.fontSize.body,
-          fontWeight: "400",
-          color: colors.text.primary,
-        },
-        label: {
-          fontSize: DESIGN_TOKENS.fontSize.base,
-          fontWeight: "400",
-          color: colors.text.secondary,
-        },
-      }),
-    [colors, responsive],
-  );
   const { trigger } = useHapticFeedback();
   const tabBarHeight = useBottomTabBarHeight();
   const [pendingStage, setPendingStage] = useState<GrowthStageId | null>(null);
@@ -117,7 +91,6 @@ const InsightsComponent: React.FC = () => {
       return {
         total: 0,
         resolved: 0,
-        pending: 0,
         thisMonthCount: 0,
         lastMonthCount: 0,
       };
@@ -156,7 +129,6 @@ const InsightsComponent: React.FC = () => {
     return {
       total: visibleEntries.length,
       resolved: resolvedCount,
-      pending: countPendingEntries(visibleEntries),
       thisMonthCount,
       lastMonthCount,
     };
@@ -206,16 +178,6 @@ const InsightsComponent: React.FC = () => {
           <WeeklyMoodWeather entries={visibleEntries} />
           <RelationshipGarden entries={visibleEntries} />
           <CareCountLine entries={visibleEntries} />
-
-          <View
-            testID="insights-pending-count"
-            accessible
-            accessibilityLabel={`${stats.pending} ${t("healing.stats.pending")}`}
-            style={pendingStyles.row}
-          >
-            <Text style={pendingStyles.digit}>{stats.pending}</Text>
-            <Text style={pendingStyles.label}>{t("healing.stats.pending")}</Text>
-          </View>
 
           {/* 「更多回看」 accordion (D-22 / D-26) — default collapsed; no persist */}
           <View style={shellStyles.moreSection}>
