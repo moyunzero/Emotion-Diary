@@ -129,7 +129,6 @@
     "subtitleEmpty": "After burning, gentle clues remain",
     "subtitleFilled": "Burned traces, growth kept",
     "metrics": {
-      "releaseRate": "Release rate",
       "burnedCount": "Burned",
       "burnedUnit": " entries"
     },

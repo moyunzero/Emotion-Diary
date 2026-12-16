@@ -118,12 +118,7 @@ const EmotionReleaseArchiveComponent: React.FC<EmotionReleaseArchiveProps> = ({
       .filter((entry) => entry.status === Status.BURNED)
       .sort((a, b) => (b.burnedAt || b.timestamp) - (a.burnedAt || a.timestamp));
 
-    const releaseRate = entries.length
-      ? Math.round((burnedEntries.length / entries.length) * 100)
-      : 0;
-
     return {
-      releaseRate,
       burnedCount: burnedEntries.length,
       latestBurned: burnedEntries[0],
     };
@@ -197,14 +192,6 @@ const EmotionReleaseArchiveComponent: React.FC<EmotionReleaseArchiveProps> = ({
       </Text>
 
       <View style={styles.metricRow}>
-        <View style={styles.metricPill}>
-          <Text style={[styles.metricLabel, { fontSize: responsive.fontSize.small - 1 }]}>
-            {t("releaseArchive.metrics.releaseRate")}
-          </Text>
-          <Text style={[styles.metricValue, { fontSize: responsive.fontSize.body }]}>
-            {releaseData.releaseRate}%
-          </Text>
-        </View>
         <View style={styles.metricPill}>
           <Text style={[styles.metricLabel, { fontSize: responsive.fontSize.small - 1 }]}>
             {t("releaseArchive.metrics.burnedCount")}

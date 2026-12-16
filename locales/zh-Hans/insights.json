@@ -129,7 +129,6 @@
     "subtitleEmpty": "焚烧后会留下温和的复盘线索",
     "subtitleFilled": "释放情绪，留存成长痕迹",
     "metrics": {
-      "releaseRate": "释放率",
       "burnedCount": "已焚烧",
       "burnedUnit": "条"
     },
