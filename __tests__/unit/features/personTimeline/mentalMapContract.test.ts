@@ -157,8 +157,15 @@ describe('mentalMapContract MAP-02 scroll restore D-10/D-11 (29-04-T1)', () => {
 
     // Close path restores stashed offset (animated: false for continuity)
     expect(body).toMatch(/scrollOffsetYRef\.current/);
+    // D-17: rAF before scrollToOffset so FlashList layout settles after editor close
+    expect(body).toContain('requestAnimationFrame');
     expect(body).toMatch(
-      /listRef\.current\?\.scrollToOffset\(\s*\{[\s\S]*?animated:\s*false/,
+      /requestAnimationFrame\(\s*\(\s*\)\s*=>\s*\{[\s\S]*?scrollToOffset/,
+    );
+    // D-17: clamp offset; animated false for continuity
+    expect(body).toContain('Math.max(0, offset)');
+    expect(body).toMatch(
+      /listRef\.current\?\.scrollToOffset\(\s*\{[\s\S]*?offset:\s*Math\.max\(\s*0\s*,\s*offset\s*\)[\s\S]*?animated:\s*false/,
     );
   });
 
