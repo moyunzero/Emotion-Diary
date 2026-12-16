@@ -112,6 +112,35 @@ const NAMESPACES: Array<{
   { name: "personTimeline", zh: zhPersonTimeline, en: enPersonTimeline },
 ];
 
+/** EASE-02: key-path bans on revisit title/subtitle only (D-07 leaves dailyReminder alone). */
+const REVISIT_PRESSURE_ZH = [
+  "天前",
+  "浇浇水",
+  "缺水",
+  "该浇了",
+  "你应该",
+  "再记一笔会更有力气",
+] as const;
+
+const REVISIT_PRESSURE_EN = [
+  "days ago",
+  "catch up",
+  "catch-up",
+  "streak",
+  "you should",
+  "needs water",
+] as const;
+
+function revisitTitleSubtitleLeaves(
+  tree: Record<string, unknown>,
+): Array<[string, string]> {
+  return collectLeafStrings(tree).filter(
+    ([path]) =>
+      path.startsWith("revisitBanner.title.") ||
+      path.startsWith("revisitBanner.subtitle."),
+  );
+}
+
 describe("trustCopyGuard — banned guilt/scoring phrases", () => {
   it("banlists include coach 你应该 / you should (D-02 mental-map)", () => {
     expect((ZH_BANNED as readonly string[]).includes("你应该")).toBe(true);
@@ -129,6 +158,33 @@ describe("trustCopyGuard — banned guilt/scoring phrases", () => {
     const hits = NAMESPACES.flatMap(({ name, en }) =>
       findBannedHits(name, en, EN_BANNED, true),
     );
+    expect(hits).toEqual([]);
+  });
+
+  it("zh-Hans revisitBanner title/subtitle free of days-ago / catch-up pressure (EASE-02)", () => {
+    const hits: string[] = [];
+    for (const [path, value] of revisitTitleSubtitleLeaves(zhRetention)) {
+      for (const phrase of REVISIT_PRESSURE_ZH) {
+        if (value.includes(phrase)) {
+          hits.push(`retention.${path}`);
+          break;
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("en-US revisitBanner title/subtitle free of days-ago / catch-up pressure (EASE-02)", () => {
+    const hits: string[] = [];
+    for (const [path, value] of revisitTitleSubtitleLeaves(enRetention)) {
+      const haystack = value.toLowerCase();
+      for (const phrase of REVISIT_PRESSURE_EN) {
+        if (haystack.includes(phrase.toLowerCase())) {
+          hits.push(`retention.${path}`);
+          break;
+        }
+      }
+    }
     expect(hits).toEqual([]);
   });
 });
