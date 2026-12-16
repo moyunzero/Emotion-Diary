@@ -21,6 +21,9 @@
     "retention": "提醒",
     "account": "其他"
   },
+  "dataSecurity": {
+    "privacyFootnote": "记录默认保存在本机；云端同步可选。导出与分享不是云端备份。"
+  },
   "recycleBin": {
     "title": "回收站",
     "subtextEmpty": "删除的记录会进回收站，可恢复或永久删除；不会自动清空",
