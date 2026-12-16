@@ -82,14 +82,13 @@ export function createDashboardStyles(
     },
 
     flashListContent: {
-      paddingHorizontal: DESIGN_TOKENS.spacing.sm,
+      paddingHorizontal: m.padding.horizontal,
       paddingBottom: DESIGN_TOKENS.spacing.xxl,
     },
     /** Day group header — Label/600 text.secondary; md top/bottom (UI-SPEC) */
     dayHeader: {
       paddingTop: DESIGN_TOKENS.spacing.md,
       marginBottom: DESIGN_TOKENS.spacing.md,
-      paddingHorizontal: DESIGN_TOKENS.spacing.sm,
     },
     dayHeaderText: {
       fontSize: DESIGN_TOKENS.fontSize.caption,
