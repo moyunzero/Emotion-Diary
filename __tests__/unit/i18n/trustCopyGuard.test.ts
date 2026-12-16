@@ -190,4 +190,10 @@ describe("trustCopyGuard — banned guilt/scoring phrases", () => {
     }
     expect(hits).toEqual([]);
   });
+
+  // Wave 0 RED (D-14): UI-SPEC observational warmth — greens in 31-02 when personSlot copy lands
+  it("onThisDay personSlot.label carries UI-SPEC observational warmth (你曾经 / you once)", () => {
+    expect(zhOnThisDay.personSlot.label).toContain("你曾经");
+    expect(enOnThisDay.personSlot.label.toLowerCase()).toContain("you once");
+  });
 });
