@@ -156,3 +156,55 @@ describe("COLORS_NIGHT semantic tokens (NIGHT-02)", () => {
     expect(night.weatherCard.rainy.bg).toBe("#1E2530");
   });
 });
+
+/**
+ * COLOR-01 secondary role aliases — chip / secondary button / refresh / stage / chart.
+ * Alias existing hairline / brand / brandSoft only (D-01 / D-07 / D-08 / D-10).
+ */
+type SecondaryAliasPalette = {
+  hairline: string;
+  brand: string;
+  brandSoft: string;
+  bg: string;
+  chipBorder: string;
+  chipSelectedBorder: string;
+  chipWash: string;
+  secondaryButtonFg: string;
+  refreshTint: string;
+  stageBarFill: string;
+  chartAccent: string;
+};
+
+describe("COLORS secondary role aliases (COLOR-01)", () => {
+  it("light secondary roles alias hairline / brand / brandSoft; paper+brand locked", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { COLORS_LIGHT } = require("@/constants/colors") as {
+      COLORS_LIGHT: SecondaryAliasPalette;
+    };
+    const light = COLORS_LIGHT;
+    expect(light.bg).toBe("#FFF8F9");
+    expect(light.brand).toBe("#C2416B");
+    expect(light.chipBorder).toBe(light.hairline);
+    expect(light.chipSelectedBorder).toBe(light.brand);
+    expect(light.secondaryButtonFg).toBe(light.brand);
+    expect(light.chipWash).toBe(light.brandSoft);
+    expect(light.refreshTint).toBe(light.brandSoft);
+    expect(light.stageBarFill).toBe(light.brandSoft);
+    expect(light.chartAccent).toBe(light.brandSoft);
+  });
+
+  it("night secondary roles alias hairline / brand / brandSoft", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { COLORS_NIGHT } = require("@/constants/colors") as {
+      COLORS_NIGHT: SecondaryAliasPalette;
+    };
+    const night = COLORS_NIGHT;
+    expect(night.chipBorder).toBe(night.hairline);
+    expect(night.chipSelectedBorder).toBe(night.brand);
+    expect(night.secondaryButtonFg).toBe(night.brand);
+    expect(night.chipWash).toBe(night.brandSoft);
+    expect(night.refreshTint).toBe(night.brandSoft);
+    expect(night.stageBarFill).toBe(night.brandSoft);
+    expect(night.chartAccent).toBe(night.brandSoft);
+  });
+});
