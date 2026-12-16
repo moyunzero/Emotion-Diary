@@ -1,5 +1,6 @@
 import { MoodLevel, Status, type MoodEntry } from "../../../../types";
 import {
+  REVISIT_BANNER_MIN_DAYS,
   daysSinceTimestamp,
   getIsoWeekKey,
   shouldShowRevisitBanner,
@@ -29,13 +30,29 @@ describe("touchpoints", () => {
     expect(daysSinceTimestamp(ts, now)).toBe(2);
   });
 
-  it("shouldShowRevisitBanner when gap >= 2 days", () => {
+  // D-03 / EASE-02 Wave 0: threshold is 7 days (hide at 6d / show at 7d)
+  it("REVISIT_BANNER_MIN_DAYS is 7", () => {
+    expect(REVISIT_BANNER_MIN_DAYS).toBe(7);
+  });
+
+  it("shouldShowRevisitBanner hides at daysSince === 6", () => {
     const now = Date.UTC(2025, 2, 10);
     const entries = [
-      makeEntry({ id: "a", timestamp: Date.UTC(2025, 2, 5) }),
+      makeEntry({ id: "a", timestamp: Date.UTC(2025, 2, 4) }),
     ];
-    expect(shouldShowRevisitBanner(entries, null, now).show).toBe(true);
-    expect(shouldShowRevisitBanner(entries, null, now).daysSince).toBe(5);
+    const result = shouldShowRevisitBanner(entries, null, now);
+    expect(result.daysSince).toBe(6);
+    expect(result.show).toBe(false);
+  });
+
+  it("shouldShowRevisitBanner shows when gap >= 7 days", () => {
+    const now = Date.UTC(2025, 2, 10);
+    const entries = [
+      makeEntry({ id: "a", timestamp: Date.UTC(2025, 2, 3) }),
+    ];
+    const result = shouldShowRevisitBanner(entries, null, now);
+    expect(result.daysSince).toBe(7);
+    expect(result.show).toBe(true);
   });
 
   it("shouldShowRevisitBanner hidden when dismissed until future", () => {
