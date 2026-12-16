@@ -6,6 +6,7 @@ import { RecycleBinEntryCard } from "@/components/entries/RecycleBinEntryCard";
 import { AppScreenShell } from "@/components/AppScreenShell";
 import { ScreenFootnote } from "@/components/settings";
 import { forceCancelRecording } from "@/shared/audio/recordingCoordinator";
+import { formatEntryConfirmIdentity } from "@/shared/entries/formatEntryConfirmIdentity";
 import { onlySoftDeletedEntries } from "@/shared/entries/visibility";
 import { formatLocaleDate } from "@/shared/formatting";
 import { useAppStore } from "@/store/useAppStore";
@@ -23,7 +24,6 @@ import { createRecycleBinStyles } from "./recycleBin.styles";
 export function RecycleBinScreen() {
   const router = useRouter();
   const { t } = useTranslation("recycle");
-  const { t: tCommon } = useTranslation("common");
   const { width, height } = useWindowDimensions();
   const { colors } = useThemeStyles();
   const styles = useMemo(
@@ -32,6 +32,7 @@ export function RecycleBinScreen() {
   );
 
   const entries = useAppStore((s) => s.entries);
+  const user = useAppStore((s) => s.user);
   const effectiveLocale = useAppStore((s) => s.effectiveLocale);
   const restoreEntry = useAppStore((s) => s.restoreEntry);
   const purgeEntryForever = useAppStore((s) => s.purgeEntryForever);
@@ -54,15 +55,17 @@ export function RecycleBinScreen() {
   );
 
   const handleRestore = (entry: MoodEntry) => {
-    const trimmed = entry.content.trim();
-    const preview =
-      trimmed.length > 0 ? trimmed.slice(0, 40) : t("restore.emptyPreview");
+    const identity = formatEntryConfirmIdentity({
+      timestamp: entry.timestamp,
+      moodLevel: entry.moodLevel,
+      locale: effectiveLocale,
+    });
     void (async () => {
       const confirmed = await confirmAlert({
         title: t("restore.title"),
-        message: `${t("restore.messagePrefix")}${preview}${trimmed.length > 40 ? "…" : ""}${t("restore.messageSuffix")}`,
+        message: t("restore.message", { identity }),
         confirmLabel: t("restore.confirm"),
-        cancelLabel: tCommon("actions.cancel"),
+        cancelLabel: t("restore.dismiss"),
       });
       if (!confirmed) return;
       setRestoringId(entry.id);
@@ -75,15 +78,20 @@ export function RecycleBinScreen() {
   };
 
   const handlePurge = (entry: MoodEntry) => {
-    const trimmed = entry.content.trim();
-    const preview =
-      trimmed.length > 0 ? trimmed.slice(0, 40) : t("restore.emptyPreview");
+    const identity = formatEntryConfirmIdentity({
+      timestamp: entry.timestamp,
+      moodLevel: entry.moodLevel,
+      locale: effectiveLocale,
+    });
+    const purgeMessageKey = user
+      ? "purge.confirmMessageSignedIn"
+      : "purge.confirmMessageGuest";
     void (async () => {
       const confirmed = await confirmAlert({
         title: t("purge.confirmTitle"),
-        message: `${t("purge.confirmMessage")}\n\n「${preview}${trimmed.length > 40 ? "…" : ""}」`,
+        message: t(purgeMessageKey, { identity }),
         confirmLabel: t("purge.confirmOk"),
-        cancelLabel: tCommon("actions.cancel"),
+        cancelLabel: t("purge.dismiss"),
         destructive: true,
       });
       if (!confirmed) return;
