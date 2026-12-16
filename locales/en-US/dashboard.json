@@ -165,7 +165,7 @@
     "burnA11y": "Burn it out",
     "burnHint": "Burn this entry to release the feeling — content cannot be restored",
     "deleteA11y": "Delete this mood entry",
-    "deleteHint": "Delete this entry — it cannot be undone",
+    "deleteHint": "Delete this entry — it moves to the recycle bin and can be restored from Profile",
     "deleteAshAction": "Delete ash forever",
     "swipeResolve": "Resolve",
     "swipeBurn": "Burn",
@@ -228,9 +228,11 @@
       "bodyRetry": "Couldn't play the recording — please try again"
     },
     "moveToRecycle": {
-      "title": "Move to recycle bin",
-      "message": "Move this entry to the recycle bin? You can restore it from Profile.\n\n\"{{excerpt}}\"",
-      "confirm": "Move to recycle bin"
+      "title": "Delete this entry?",
+      "message": "Delete “{{identity}}”? It will move to the recycle bin — restore from Profile.",
+      "confirm": "Delete",
+      "dismiss": "Keep entry",
+      "success": "In the recycle bin — restore from Profile"
     },
     "burn": {
       "title": "Burn it out",

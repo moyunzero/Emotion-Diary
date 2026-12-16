@@ -7,6 +7,7 @@ import {
   resolvePeopleLabel,
   resolveTriggerLabel,
 } from "@/i18n/resolvePresetLabel";
+import { formatEntryConfirmIdentity } from "@/shared/entries/formatEntryConfirmIdentity";
 import { toIntlLocale } from "@/shared/formatting";
 import {
   inkProgressRatio,
@@ -68,6 +69,11 @@ interface EntryCardProps {
   onBurn?: (id: string) => void;
   /** Optional: parent list continuity (e.g. D-10 scroll restore after editor). */
   onEditModalVisibleChange?: (visible: boolean) => void;
+  /**
+   * After confirmed soft-delete — host Toast on a parent that survives card unmount
+   * (Dashboard; EntryCard-local toast dies when the row leaves FlashList).
+   */
+  onMovedToRecycle?: () => void;
 }
 
 // 确保Android LayoutAnimation配置生效（在应用启动时执行）
@@ -147,6 +153,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
   entry,
   onBurn,
   onEditModalVisibleChange,
+  onMovedToRecycle,
 }) => {
   const { t } = useTranslation("dashboard");
   const { width, height } = useWindowDimensions();
@@ -200,11 +207,6 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
     resolvedPeopleLabels.length > 0
       ? resolvedPeopleLabels.join(t("entryCard.peopleJoiner"))
       : t("entryCard.relatedPersonFallback");
-  const contentExcerpt = useMemo(() => {
-    const maxLen = 30;
-    return `${entry.content.substring(0, maxLen)}${entry.content.length > maxLen ? "..." : ""}`;
-  }, [entry.content]);
-
   const weatherStripColor =
     colors.weather[moodLevelToWeatherStripKey(entry.moodLevel)].icon;
   const hasVisiblePreview = entry.content.trim().length > 0;
@@ -292,22 +294,30 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
 
   const handleDelete = () => {
     void (async () => {
+      const identity = formatEntryConfirmIdentity({
+        timestamp: entry.timestamp,
+        moodLevel: entry.moodLevel,
+        locale: effectiveLocale,
+      });
       const confirmed = await confirmAlert({
         title: i18n.t("alerts.moveToRecycle.title", { ns: "dashboard" }),
         message: i18n.t("alerts.moveToRecycle.message", {
           ns: "dashboard",
-          excerpt: contentExcerpt,
+          identity,
         }),
         confirmLabel: i18n.t("alerts.moveToRecycle.confirm", {
           ns: "dashboard",
         }),
-        cancelLabel: i18n.t("actions.cancel", { ns: "common" }),
+        cancelLabel: i18n.t("alerts.moveToRecycle.dismiss", {
+          ns: "dashboard",
+        }),
         destructive: true,
       });
       if (!confirmed) return;
       triggerHaptic("error");
       deleteEntry(entry.id);
       setIsExpanded(false);
+      onMovedToRecycle?.();
     })();
   };
 

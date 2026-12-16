@@ -50,6 +50,7 @@ import { AppScreenShell } from "./AppScreenShell";
 import Avatar from "./Avatar";
 import EntryCard from "./EntryCard";
 import { RevisitBanner } from "./retention/RevisitBanner";
+import { Toast } from "./Toast";
 import WeatherStation from "./WeatherStation";
 
 // Type alias for dashboard filter (shared with dashboardFilter.ts)
@@ -89,6 +90,12 @@ const Dashboard: React.FC = () => {
   );
   const [filter, setFilter] = useState<DashboardFilter>("active");
   const listRef = useRef<FlashListRef<DashboardDayItem>>(null);
+  /** Soft-delete success toast — lives on Dashboard so it survives EntryCard unmount (D-12). */
+  const [recycleToast, setRecycleToast] = useState<{
+    message: string;
+    type: "success";
+    duration: number;
+  } | null>(null);
   /** App Preview：下滑时强制刷屏，避免 simctl 静止不写帧 */
   const [asoFramePulse, setAsoFramePulse] = useState(0);
   const asoPulseRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -202,6 +209,14 @@ const Dashboard: React.FC = () => {
     // EntryCard 内部会调用 burnEntry，这里保留空函数用于兼容
   }, []);
 
+  const handleMovedToRecycle = useCallback(() => {
+    setRecycleToast({
+      message: t("alerts.moveToRecycle.success"),
+      type: "success",
+      duration: 2500,
+    });
+  }, [t]);
+
   const renderItem = useCallback<ListRenderItem<DashboardDayItem>>(
     ({ item }) => {
       if (item.type === "dayHeader") {
@@ -218,9 +233,21 @@ const Dashboard: React.FC = () => {
           </View>
         );
       }
-      return <EntryCard entry={item.entry} onBurn={handleBurn} />;
+      return (
+        <EntryCard
+          entry={item.entry}
+          onBurn={handleBurn}
+          onMovedToRecycle={handleMovedToRecycle}
+        />
+      );
     },
-    [handleBurn, styles.dayHeader, styles.dayHeaderText, colors.text.secondary],
+    [
+      handleBurn,
+      handleMovedToRecycle,
+      styles.dayHeader,
+      styles.dayHeaderText,
+      colors.text.secondary,
+    ],
   );
 
   const keyExtractor = useCallback(
@@ -377,6 +404,14 @@ const Dashboard: React.FC = () => {
         }
         showsVerticalScrollIndicator={false}
       />
+      {recycleToast ? (
+        <Toast
+          message={recycleToast.message}
+          type={recycleToast.type}
+          duration={recycleToast.duration}
+          onHide={() => setRecycleToast(null)}
+        />
+      ) : null}
     </AppScreenShell>
   );
 };

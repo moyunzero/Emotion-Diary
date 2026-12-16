@@ -165,7 +165,7 @@
     "burnA11y": "气话焚烧",
     "burnHint": "点击焚烧这条情绪记录，释放负面情绪，内容将无法恢复",
     "deleteA11y": "删除这条情绪记录",
-    "deleteHint": "点击删除这条记录，删除后将无法恢复",
+    "deleteHint": "点击删除这条记录，记录会进入回收站，可在个人中心恢复",
     "deleteAshAction": "彻底删除灰烬",
     "swipeResolve": "和解",
     "swipeBurn": "焚烧",
@@ -228,9 +228,11 @@
       "bodyRetry": "无法播放录音，请重试"
     },
     "moveToRecycle": {
-      "title": "移至回收站",
-      "message": "确定将这条记录移至回收站吗？可在个人页回收站中恢复。\n\n\"{{excerpt}}\"",
-      "confirm": "移至回收站"
+      "title": "删除这条记录？",
+      "message": "将删除「{{identity}}」。记录会进入回收站，可在个人中心恢复。",
+      "confirm": "删除",
+      "dismiss": "先不删",
+      "success": "已放入回收站，可在个人中心恢复"
     },
     "burn": {
       "title": "气话焚烧",
