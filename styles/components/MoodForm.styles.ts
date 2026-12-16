@@ -142,7 +142,7 @@ export function createMoodFormStyles(
     moodTipCloseButton: {
       backgroundColor: colors.primaryDark,
       paddingHorizontal: DESIGN_TOKENS.spacing.xxl,
-      paddingVertical: 10,
+      paddingVertical: DESIGN_TOKENS.spacing.sm,
       borderRadius: DESIGN_TOKENS.borderRadius.medium,
     },
     moodTipCloseText: {

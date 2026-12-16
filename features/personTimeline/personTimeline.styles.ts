@@ -38,7 +38,7 @@ export function createPersonTimelineStyles(
       flex: 1,
     },
     listContent: {
-      paddingHorizontal: S.md,
+      paddingHorizontal: DESIGN_TOKENS.spacing.pageX,
       paddingBottom: S["2xl"],
     },
     hero: {
@@ -48,8 +48,8 @@ export function createPersonTimelineStyles(
       paddingTop: S.sm,
       paddingBottom: S.lg,
       backgroundColor: PAGE_BG_END,
-      marginHorizontal: -S.md,
-      paddingHorizontal: S.md,
+      marginHorizontal: -DESIGN_TOKENS.spacing.pageX,
+      paddingHorizontal: DESIGN_TOKENS.spacing.pageX,
       marginBottom: S.lg,
     },
     pot: {
@@ -101,8 +101,8 @@ export function createPersonTimelineStyles(
     },
     temperaturePill: {
       marginTop: S.sm,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
+      paddingHorizontal: DESIGN_TOKENS.spacing.md,
+      paddingVertical: DESIGN_TOKENS.spacing.sm,
       minHeight: 44,
       borderRadius: DESIGN_TOKENS.borderRadius.full,
       backgroundColor: CARD,
@@ -201,7 +201,7 @@ export function createPersonTimelineStyles(
       backgroundColor: ACCENT,
       borderWidth: 2,
       borderColor: CARD,
-      marginTop: 18,
+      marginTop: DESIGN_TOKENS.spacing.xl,
       zIndex: 1,
     },
     rowCard: {
@@ -212,7 +212,7 @@ export function createPersonTimelineStyles(
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: S.md,
+      paddingHorizontal: DESIGN_TOKENS.spacing.pageX,
       paddingVertical: S.xl,
       gap: S.sm,
     },
@@ -234,8 +234,8 @@ export function createPersonTimelineStyles(
     emptyCta: {
       marginTop: S.sm,
       minHeight: 44,
-      paddingHorizontal: 18,
-      paddingVertical: 12,
+      paddingHorizontal: DESIGN_TOKENS.spacing.xl,
+      paddingVertical: DESIGN_TOKENS.spacing.md,
       borderRadius: DESIGN_TOKENS.borderRadius.md,
       backgroundColor: ACCENT,
       alignItems: "center",
