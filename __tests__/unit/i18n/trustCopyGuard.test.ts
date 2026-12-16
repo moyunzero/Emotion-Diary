@@ -14,6 +14,8 @@ import zhRetention from "@/locales/zh-Hans/retention.json";
 import enRetention from "@/locales/en-US/retention.json";
 import zhPersonTimeline from "@/locales/zh-Hans/personTimeline.json";
 import enPersonTimeline from "@/locales/en-US/personTimeline.json";
+import zhOnThisDay from "@/locales/zh-Hans/onThisDay.json";
+import enOnThisDay from "@/locales/en-US/onThisDay.json";
 
 const ZH_BANNED = [
   "解决率",
@@ -110,6 +112,7 @@ const NAMESPACES: Array<{
   { name: "review", zh: zhReview, en: enReview },
   { name: "retention", zh: zhRetention, en: enRetention },
   { name: "personTimeline", zh: zhPersonTimeline, en: enPersonTimeline },
+  { name: "onThisDay", zh: zhOnThisDay, en: enOnThisDay },
 ];
 
 /** EASE-02: key-path bans on revisit title/subtitle only (D-07 leaves dailyReminder alone). */
