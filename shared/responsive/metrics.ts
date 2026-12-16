@@ -74,8 +74,9 @@ export function createResponsiveMetrics(width: number, height: number): Responsi
   })();
 
   const verticalPadding = deviceType === 'desktop' ? 24 : deviceType === 'tablet' ? 20 : 16;
-  const cardPadding = deviceType === 'desktop' ? 30 : deviceType === 'tablet' ? 25 : 20;
-  const cardGap = deviceType === 'desktop' ? 24 : deviceType === 'tablet' ? 20 : 16;
+  // Phone: card pad 16 / cardGap 12 (SPACE-01 / D-11); tablet/desktop ladder unchanged
+  const cardPadding = deviceType === 'desktop' ? 30 : deviceType === 'tablet' ? 25 : 16;
+  const cardGap = deviceType === 'desktop' ? 24 : deviceType === 'tablet' ? 20 : 12;
   const componentSpacing = deviceType === 'desktop' ? 24 : deviceType === 'tablet' ? 20 : 16;
 
   const titleSize = deviceType === 'desktop' ? 30 : deviceType === 'tablet' ? 27 : 24;

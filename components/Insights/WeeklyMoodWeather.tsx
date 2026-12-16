@@ -1,17 +1,39 @@
 import { useResponsiveStyles } from '@/hooks/useResponsiveStyles';
-import { Sun } from 'lucide-react-native';
+import { moodLevelToWeatherStripKey } from '@/shared/mood/weatherStrip';
+import { Cloud, CloudRain, CloudSnow, Sun } from 'lucide-react-native';
 import React, { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
-import { DESIGN_TOKENS } from '@/constants/colors';
+import { DESIGN_TOKENS, type ColorPalette } from '@/constants/colors';
 import { useThemeStyles } from '@/hooks/useThemeStyles';
 import { MOOD_CONFIG } from '../../constants';
-import { MoodEntry } from '../../types';
+import { MoodEntry, MoodLevel } from '../../types';
 import { getInsightsColors } from './constants';
-import { getMoodFlowerStatus, getMoodWeatherIcon, getWeekDates, getWeekdayName, isToday } from './utils';
+import { getWeekDates, getWeekdayName, isToday } from './utils';
 
 interface WeeklyMoodWeatherProps {
   readonly entries: MoodEntry[];
+}
+
+const WEATHER_ICON = {
+  sunny: Sun,
+  cloudy: Cloud,
+  rainy: CloudRain,
+  stormy: CloudSnow,
+} as const;
+
+function WeekWeatherIcon({
+  moodLevel,
+  size,
+  colors,
+}: {
+  moodLevel: number;
+  size: number;
+  colors: ColorPalette;
+}) {
+  const key = moodLevelToWeatherStripKey(moodLevel as MoodLevel);
+  const Icon = WEATHER_ICON[key];
+  return <Icon size={size} color={colors.weather[key].icon} />;
 }
 
 const WeeklyMoodWeatherComponent: React.FC<WeeklyMoodWeatherProps> = ({ entries }) => {
@@ -56,9 +78,6 @@ const WeeklyMoodWeatherComponent: React.FC<WeeklyMoodWeatherProps> = ({ entries 
           paddingHorizontal: 2,
           borderRadius: DESIGN_TOKENS.borderRadius.md,
         },
-        todayCard: {
-          backgroundColor: colors.mood.level1,
-        },
         weekday: {
           fontSize: fontSize.small,
           fontWeight: '500',
@@ -76,7 +95,6 @@ const WeeklyMoodWeatherComponent: React.FC<WeeklyMoodWeatherProps> = ({ entries 
           width: 32,
           alignItems: 'center',
           justifyContent: 'center',
-          marginBottom: 8,
         },
         /** No-entry week day: dashed circle only (D-23); omit seed status label */
         emptyDayDot: {
@@ -87,13 +105,6 @@ const WeeklyMoodWeatherComponent: React.FC<WeeklyMoodWeatherProps> = ({ entries 
           borderColor: colors.text.tertiary,
           borderStyle: 'dashed',
           backgroundColor: 'transparent',
-        },
-        status: {
-          fontSize: fontSize.small,
-          color: insightsColors.textSecondary,
-          textAlign: 'center',
-          alignSelf: 'stretch',
-          lineHeight: fontSize.small * 1.2,
         },
       }),
     [padding, fontSize, spacing, borderRadius, colors, insightsColors],
@@ -136,10 +147,7 @@ const WeeklyMoodWeatherComponent: React.FC<WeeklyMoodWeatherProps> = ({ entries 
           return (
             <View
               key={date.getTime()}
-              style={[
-                styles.dayCard,
-                today && styles.todayCard,
-              ]}
+              style={styles.dayCard}
             >
               <Text style={[styles.weekday, today && styles.todayText]}>
                 {getWeekdayName(date, t)}
@@ -148,14 +156,9 @@ const WeeklyMoodWeatherComponent: React.FC<WeeklyMoodWeatherProps> = ({ entries 
                 {moodLevel === null ? (
                   <View style={styles.emptyDayDot} testID="week-empty-day-dot" />
                 ) : (
-                  getMoodWeatherIcon(moodLevel, 28, colors)
+                  <WeekWeatherIcon moodLevel={moodLevel} size={28} colors={colors} />
                 )}
               </View>
-              {moodLevel !== null ? (
-                <Text style={[styles.status, today && styles.todayText]}>
-                  {getMoodFlowerStatus(moodLevel, t)}
-                </Text>
-              ) : null}
             </View>
           );
         })}
