@@ -37,9 +37,9 @@
     "toRevisit": "More to revisit"
   },
   "healing": {
-    "title": "Healing progress",
+    "title": "Garden lookback",
     "stats": {
-      "bloomed": "resolved",
+      "bloomed": "times making peace with yourself",
       "pending": "open"
     },
     "encouragement": "Marking an entry resolved helps your garden grow"

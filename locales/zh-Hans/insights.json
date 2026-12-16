@@ -37,9 +37,9 @@
     "toRevisit": "更多回看"
   },
   "healing": {
-    "title": "治愈进度",
+    "title": "花园回望",
     "stats": {
-      "bloomed": "已和解",
+      "bloomed": "次与自己和解",
       "pending": "待处理"
     },
     "encouragement": "标记和解，花园就会长出新芽"
