@@ -156,14 +156,14 @@ describe("trustCopyGuard — banned guilt/scoring phrases", () => {
     expect((EN_BANNED as readonly string[]).includes("you should")).toBe(true);
   });
 
-  it("zh-Hans dashboard/insights/ai/review/retention/personTimeline have no banned substrings", () => {
+  it("zh-Hans dashboard/insights/ai/review/retention/personTimeline/onThisDay/profile/recycle have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, zh }) =>
       findBannedHits(name, zh, ZH_BANNED, false),
     );
     expect(hits).toEqual([]);
   });
 
-  it("en-US dashboard/insights/ai/review/retention/personTimeline have no banned substrings", () => {
+  it("en-US dashboard/insights/ai/review/retention/personTimeline/onThisDay/profile/recycle have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, en }) =>
       findBannedHits(name, en, EN_BANNED, true),
     );
