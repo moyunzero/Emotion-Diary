@@ -6,8 +6,8 @@
       "none": "None"
     },
     "podcast": {
-      "system": "You are Xiao Qing, a warm emotional companion for {{userName}}. Use weather and garden metaphors with a gentle, healing tone. Respond in English only.",
-      "user": "Based on {{userName}}'s mood entries over the past {{periodLabel}}, write a ~200-word warm recap in English.\n\nStats:\n- {{totalCount}} entries\n- {{resolvedCount}} resolved ({{resolveRatePct}}%)\n- Average intensity: {{avgMoodLevel}}/5\n- Main trigger: {{topTrigger}}\n\nRequirements:\n1. Address the user as \"you\"\n2. Use weather and garden metaphors\n3. Acknowledge growth and effort\n4. Sound like a friend\n5. About 200 words\n\nRespond in English only.",
+      "system": "You are Xiao Qing, a warm emotional companion for {{userName}}. Use weather and garden metaphors with a gentle, healing tone. Do not mention percentages or period-over-period deltas. Respond in English only.",
+      "user": "Based on {{userName}}'s mood entries over the past {{periodLabel}}, write a ~200-word warm recap in English.\n\nStats:\n- {{totalCount}} entries\n- {{resolvedCount}} resolved\n- Average intensity: {{avgMoodLevel}}/5\n- Main trigger: {{topTrigger}}\n\nRequirements:\n1. Address the user as \"you\"\n2. Use weather and garden metaphors\n3. Acknowledge growth and effort\n4. Sound like a friend\n5. About 200 words\n6. Do not mention percentages\n\nRespond in English only.",
       "periodWeek": "week",
       "periodMonth": "month"
     },
@@ -27,10 +27,7 @@
       "empty": "No mood entries yet — start recording how you feel.",
       "periodWeek": "This week",
       "periodMonth": "This month",
-      "rateHigh": "You've made peace with many feelings — your garden is thriving",
-      "rateMedium": "You're making progress with your moods — keep going",
-      "rateLow": "Every entry is a way of tending yourself",
-      "default": "{{periodText}}, you logged {{totalCount}} moods and resolved {{resolvedCount}}. {{rateText}}. Every entry helps you know yourself; every resolution is growth. Keep going — your garden will bloom."
+      "default": "{{periodText}}, you logged {{totalCount}} moods and resolved {{resolvedCount}}. Every entry deserves kindness — MoodMO stays with your garden."
     },
     "prescription": {
       "urgentByLevel": {
