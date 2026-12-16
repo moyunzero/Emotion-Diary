@@ -35,6 +35,10 @@ const ZH_BANNED = [
   "提前做好准备",
   "回来浇浇水",
   "你应该",
+  // Phase 33 De-KPI (D-11): duty subtitle + release/scorecard — do NOT ban bare「待处理」
+  "需要你的关注",
+  "释放率",
+  "和解占比",
 ] as const;
 
 const EN_BANNED = [
@@ -52,6 +56,9 @@ const EN_BANNED = [
   "give it a little water",
   "water your inner garden",
   "you should",
+  // Phase 33 De-KPI (D-11): obligation care + release-rate label
+  "needs your care",
+  "release rate",
 ] as const;
 
 function collectLeafStrings(
@@ -201,5 +208,36 @@ describe("trustCopyGuard — banned guilt/scoring phrases", () => {
   it("onThisDay personSlot.label carries UI-SPEC observational warmth (你曾经 / you once)", () => {
     expect(zhOnThisDay.personSlot.label).toContain("你曾经");
     expect(enOnThisDay.personSlot.label.toLowerCase()).toContain("you once");
+  });
+
+  it("banlists include Phase 33 duty/scorecard phrases (D-11)", () => {
+    expect((ZH_BANNED as readonly string[]).includes("需要你的关注")).toBe(true);
+    expect((ZH_BANNED as readonly string[]).includes("释放率")).toBe(true);
+    expect((ZH_BANNED as readonly string[]).includes("和解占比")).toBe(true);
+    expect((EN_BANNED as readonly string[]).includes("needs your care")).toBe(true);
+    expect((EN_BANNED as readonly string[]).includes("release rate")).toBe(true);
+  });
+});
+
+// Wave 0 RED (EASE-03 / D-03): calm garden subtitle — greens in 33-02
+describe("trustCopyGuard — calm garden subtitle", () => {
+  it("relationship.subtitle uses calm RESEARCH pair (慢慢陪着就好 / Just sit with it — no rush)", () => {
+    expect(zhInsights.relationship.subtitle).toBe("慢慢陪着就好");
+    expect(enInsights.relationship.subtitle).toBe("Just sit with it — no rush");
+  });
+
+  it("relationship.subtitle is free of duty/obligation care phrases", () => {
+    expect(zhInsights.relationship.subtitle).not.toContain("需要你的关注");
+    expect(enInsights.relationship.subtitle.toLowerCase()).not.toContain(
+      "needs your care",
+    );
+  });
+});
+
+// Wave 0 RED (EASE-05 / D-10): healing lookback title — greens in 33-04
+describe("trustCopyGuard — healing lookback title", () => {
+  it("healing.title uses lookback RESEARCH pair (花园回望 / Garden lookback)", () => {
+    expect(zhInsights.healing.title).toBe("花园回望");
+    expect(enInsights.healing.title).toBe("Garden lookback");
   });
 });
