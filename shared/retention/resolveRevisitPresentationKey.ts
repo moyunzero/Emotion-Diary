@@ -3,21 +3,12 @@
  */
 
 import { excludeSoftDeletedEntries } from "@/shared/entries/visibility";
+import { computeResolveRate } from "@/shared/garden/computeResolveRate";
 import {
   resolveGardenPresentation,
   type GardenPresentationId,
 } from "@/shared/garden/growthStage";
-import { MoodEntry, Status } from "@/types";
-
-/** Mirrors `computeResolveRate` in `services/gardenMilestone.ts`. */
-function computeResolveRate(entries: readonly MoodEntry[]): number {
-  const visible = excludeSoftDeletedEntries([...entries]);
-  if (visible.length === 0) {
-    return 0;
-  }
-  const resolved = visible.filter((e) => e.status === Status.RESOLVED).length;
-  return resolved / visible.length;
-}
+import { MoodEntry } from "@/types";
 
 /**
  * Resolve presentation id for revisit banner title/subtitle keys.
