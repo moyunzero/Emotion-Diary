@@ -23,8 +23,8 @@
   },
   "recycleBin": {
     "title": "回收站",
-    "subtextEmpty": "暂无已删除记录",
-    "subtextCount": "{{count}} 条可恢复"
+    "subtextEmpty": "删除的记录会进回收站，可恢复或永久删除；不会自动清空",
+    "subtextCount": "{{count}} 条可恢复 · 删除→回收站→可恢复或永久删除"
   },
   "account": {
     "logout": "退出登录",
