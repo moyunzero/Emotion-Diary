@@ -21,7 +21,7 @@ describe("retention copy via i18n", () => {
     const { i18n } = await import("@/i18n");
     await i18n.changeLanguage("zh-Hans");
     expect(i18n.t("revisitBanner.subtitle.bloom", { ns: "retention" })).toMatch(
-      /花园|花/,
+      /盛开|记/,
     );
   });
 

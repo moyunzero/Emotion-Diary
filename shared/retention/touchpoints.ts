@@ -6,7 +6,7 @@ import { excludeSoftDeletedEntries } from "@/shared/entries/visibility";
 import type { MoodEntry } from "@/types";
 
 /** 回访横幅：距上次可见记录至少 N 天 */
-export const REVISIT_BANNER_MIN_DAYS = 2;
+export const REVISIT_BANNER_MIN_DAYS = 7;
 
 /** 周回顾横幅：周内至少有 1 条可见记录才展示 */
 export const WEEKLY_REVIEW_MIN_ENTRIES = 1;

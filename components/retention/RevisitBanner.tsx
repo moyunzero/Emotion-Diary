@@ -3,7 +3,7 @@
  */
 
 import { getRetentionNow } from "@/shared/retention/getRetentionNow";
-import { resolveRevisitSubtitleKey } from "@/shared/retention/resolveRevisitSubtitleKey";
+import { resolveRevisitPresentationKey } from "@/shared/retention/resolveRevisitPresentationKey";
 import { shouldShowRevisitBanner } from "@/shared/retention/touchpoints";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useThemeStyles } from "@/hooks/useThemeStyles";
@@ -53,13 +53,13 @@ export function RevisitBanner({ entries }: RevisitBannerProps) {
 
   const nowMs = getRetentionNow().getTime();
 
-  const { show, daysSince } = useMemo(
+  const { show } = useMemo(
     () => shouldShowRevisitBanner(entries, dismissedUntil, nowMs),
     [entries, dismissedUntil, nowMs],
   );
 
-  const subtitleKey = useMemo(
-    () => resolveRevisitSubtitleKey(entries),
+  const presentationId = useMemo(
+    () => resolveRevisitPresentationKey(entries),
     [entries],
   );
 
@@ -71,10 +71,7 @@ export function RevisitBanner({ entries }: RevisitBannerProps) {
 
   if (!show) return null;
 
-  const title =
-    daysSince === 0
-      ? t("revisitBanner.titleToday")
-      : t("revisitBanner.titleDaysAgo", { days: daysSince });
+  const title = t(`revisitBanner.title.${presentationId}`);
 
   return (
     <View style={styles.banner} testID="revisit-banner-root">
@@ -83,7 +80,7 @@ export function RevisitBanner({ entries }: RevisitBannerProps) {
         <View style={styles.textCol}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.subtitle} testID="revisit-banner-subtitle">
-            {t(`revisitBanner.subtitle.${subtitleKey}`)}
+            {t(`revisitBanner.subtitle.${presentationId}`)}
           </Text>
         </View>
         <TouchableOpacity

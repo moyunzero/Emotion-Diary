@@ -1,13 +1,6 @@
 import { MoodLevel, Status, type MoodEntry } from "@/types";
 import { resolveGardenPresentation } from "@/shared/garden/growthStage";
-import { resolveRevisitSubtitleKey } from "@/shared/retention/resolveRevisitSubtitleKey";
-
-/**
- * Wave 0 (30-01): prefer production name `resolveRevisitPresentationKey` (30-02
- * rename / thin re-export). Until then bind the current export so assertions
- * fail on presentation-oracle semantics (empty / wilt), not import load errors.
- */
-const resolveRevisitPresentationKey = resolveRevisitSubtitleKey;
+import { resolveRevisitPresentationKey } from "@/shared/retention/resolveRevisitPresentationKey";
 
 function makeEntry(
   partial: Partial<MoodEntry> & { id: string; timestamp: number },
