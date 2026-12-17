@@ -4,13 +4,13 @@
   },
   "filter": {
     "all": "All entries",
-    "active": "Open",
+    "active": "On my mind",
     "resolved": "Resolved",
     "burned": "Ashes",
     "buttonA11y": "Filter, showing {{label}}",
-    "buttonHint": "Open the filter menu to view all, open, resolved, or burned entries",
-    "activeA11y": "Filter: Open",
-    "activeHint": "Show only open mood entries",
+    "buttonHint": "Open the filter menu to view all, on my mind, resolved, or burned entries",
+    "activeA11y": "Filter: Entries still on your mind",
+    "activeHint": "Show only entries still on your mind",
     "resolvedA11y": "Filter: Resolved",
     "resolvedHint": "Show only resolved entries",
     "burnedA11y": "Filter: Ashes",
@@ -18,7 +18,7 @@
     "allA11y": "Filter: All entries",
     "allHint": "Show all mood entries",
     "segment": {
-      "active": "Open",
+      "active": "On my mind",
       "resolved": "Done",
       "burned": "Ash",
       "all": "All"

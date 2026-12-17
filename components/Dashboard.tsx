@@ -88,7 +88,7 @@ const Dashboard: React.FC = () => {
       effectiveLocale: state.effectiveLocale,
     }))
   );
-  const [filter, setFilter] = useState<DashboardFilter>("active");
+  const [filter, setFilter] = useState<DashboardFilter>("all");
   const listRef = useRef<FlashListRef<DashboardDayItem>>(null);
   /** Soft-delete success toast — lives on Dashboard so it survives EntryCard unmount (D-12). */
   const [recycleToast, setRecycleToast] = useState<{
@@ -260,19 +260,6 @@ const Dashboard: React.FC = () => {
     router.push("/record");
   }, [router]);
 
-  // 渲染列表头部（WeatherStation + RevisitBanner；记一笔入口 = 中间 Tab + 空态 primary CTA · D-28 reopen）
-  const renderListHeader = useCallback(
-    () => (
-      <View>
-        <View style={styles.weatherSection}>
-          <WeatherStation />
-        </View>
-        <RevisitBanner entries={entries} />
-      </View>
-    ),
-    [styles.weatherSection, entries],
-  );
-
   return (
     <AppScreenShell edges={["top", "left", "right"]} showHeader={false}>
       {/* Header - 固定在顶部 */}
@@ -345,7 +332,12 @@ const Dashboard: React.FC = () => {
         ) : null}
       </View>
 
-      {/* Sticky 通栏分段筛选 — 替换标题+数量+漏斗下拉（D-19..D-22） */}
+      {/* Calm layer (D-05): title already in styles.header — WeatherStation above sticky filter */}
+      <View style={styles.weatherSection}>
+        <WeatherStation />
+      </View>
+
+      {/* Sticky secondary chrome (D-02) — outside FlashList, under the calm layer */}
       <View style={styles.listHeader}>
         <AppSegmentedControl
           segments={segmentItems}
@@ -356,7 +348,7 @@ const Dashboard: React.FC = () => {
         />
       </View>
 
-      {/* List - 包含天气站作为头部；key=filter 换分段重挂，避免 scrollToOffset+回收错位 */}
+      {/* List — RevisitBanner scrolls under the sticky filter; key=filter remounts */}
       <FlashList
         key={filter}
         ref={listRef}
@@ -373,7 +365,7 @@ const Dashboard: React.FC = () => {
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemType={getItemType}
-        ListHeaderComponent={renderListHeader}
+        ListHeaderComponent={<RevisitBanner entries={entries} />}
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View

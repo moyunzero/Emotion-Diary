@@ -14,10 +14,14 @@ const dash = fs.readFileSync(
   'utf8',
 );
 
-/** JSX open → JSX open. Bare `indexOf('FlashList')` hits the import and slices empty. */
+/**
+ * JSX open → JSX open. Bare `indexOf('FlashList')` hits the import.
+ * `useRef<FlashListRef>` also contains `<FlashList` and sits above the return,
+ * so the list anchor must be the `<FlashList` that follows `<AppScreenShell`.
+ */
 function calmSlice(source: string): string {
   const shell = source.indexOf('<AppScreenShell');
-  const list = source.indexOf('<FlashList');
+  const list = shell < 0 ? -1 : source.indexOf('<FlashList', shell);
   if (shell < 0 || list < shell) return '';
   return source.slice(shell, list);
 }

@@ -19,13 +19,13 @@ const SHORT_LABELS: Record<
   Record<DashboardSegmentKey, string>
 > = {
   "zh-Hans": {
-    active: "未处理",
+    active: "还在心里",
     resolved: "已和解",
     burned: "灰烬",
     all: "全部",
   },
   "en-US": {
-    active: "Open",
+    active: "On my mind",
     resolved: "Done",
     burned: "Ash",
     all: "All",
@@ -38,13 +38,13 @@ const A11Y_LABELS: Record<
   Record<DashboardSegmentKey, string>
 > = {
   "zh-Hans": {
-    active: "筛选：未处理的情绪记录",
+    active: "筛选：还在心里的情绪记录",
     resolved: "筛选：已和解的情绪记录",
     burned: "筛选：灰烬回忆",
     all: "筛选：全部记录",
   },
   "en-US": {
-    active: "Filter: Open entries",
+    active: "Filter: Entries still on your mind",
     resolved: "Filter: Resolved entries",
     burned: "Filter: Ashes",
     all: "Filter: All entries",

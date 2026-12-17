@@ -4,13 +4,13 @@
   },
   "filter": {
     "all": "全部记录",
-    "active": "未处理",
+    "active": "还在心里",
     "resolved": "已和解",
     "burned": "灰烬回忆",
     "buttonA11y": "筛选按钮，当前显示{{label}}",
-    "buttonHint": "点击打开筛选菜单，可以选择查看全部记录、未处理、已和解或灰烬回忆",
-    "activeA11y": "筛选：未处理",
-    "activeHint": "点击只显示未处理的情绪记录",
+    "buttonHint": "点击打开筛选菜单，可以选择查看全部记录、还在心里、已和解或灰烬回忆",
+    "activeA11y": "筛选：还在心里的情绪记录",
+    "activeHint": "点击只显示还在心里的情绪记录",
     "resolvedA11y": "筛选：已和解",
     "resolvedHint": "点击只显示已和解的情绪记录",
     "burnedA11y": "筛选：灰烬回忆",
@@ -18,7 +18,7 @@
     "allA11y": "筛选：全部记录",
     "allHint": "点击显示所有情绪记录",
     "segment": {
-      "active": "未处理",
+      "active": "还在心里",
       "resolved": "已和解",
       "burned": "灰烬",
       "all": "全部"
