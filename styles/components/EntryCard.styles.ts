@@ -19,7 +19,7 @@ export function createEntryCardStyles(
       padding: DESIGN_TOKENS.spacing.lg,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.hairline,
-      overflow: 'hidden',
+      // Omit rounded parent clip — FlashList 2 absolute recycle + clipPath goes stale mid-scroll (G-35-1)
       position: 'relative',
     },
     /** Left weather mood strip (ECHO-02 / D-04) — fill set inline from colors.weather.*.icon */
@@ -29,6 +29,9 @@ export function createEntryCardStyles(
       top: 0,
       bottom: 0,
       width: 3,
+      // Left-corner radii match card xl so strip does not square past corners without parent clip (G-35-1)
+      borderTopLeftRadius: DESIGN_TOKENS.borderRadius.xl,
+      borderBottomLeftRadius: DESIGN_TOKENS.borderRadius.xl,
     },
     /** Reduce Motion playing highlight — static thicker strip (D-06) */
     weatherStripHighlight: {

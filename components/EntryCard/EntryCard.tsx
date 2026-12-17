@@ -705,6 +705,8 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
                 rightThreshold={40}
                 overshootFriction={8}
                 dragOffsetFromRightEdge={24}
+                // Override RNGH default overflow:hidden — wins via [styles.container, containerStyle] (G-35-1)
+                containerStyle={{ overflow: "visible" }}
                 renderRightActions={(_progress, _translation, methods) => (
                   <EntryCardSwipeActions
                     styles={styles}
