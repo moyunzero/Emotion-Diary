@@ -1,4 +1,5 @@
 import { DESIGN_TOKENS } from '@/constants/colors';
+import { FONT_WEIGHT } from '@/constants/spacing';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { useResponsiveStyles } from '@/hooks/useResponsiveStyles';
 import { useThemeStyles } from '@/hooks/useThemeStyles';
@@ -108,16 +109,16 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
           backgroundColor: insightsColors.wiltDustColor + '14',
         },
         pot: {
-          width: 56,
-          height: 56,
+          width: 40,
+          height: 40,
           borderRadius: DESIGN_TOKENS.borderRadius.full,
           alignItems: 'center',
           justifyContent: 'center',
           marginBottom: DESIGN_TOKENS.spacing.sm,
         },
         personName: {
-          fontSize: fontSize.body,
-          fontWeight: 'bold',
+          fontSize: DESIGN_TOKENS.fontSize.lg,
+          fontWeight: FONT_WEIGHT.semibold,
           color: insightsColors.text,
           marginBottom: DESIGN_TOKENS.spacing.xs,
           textAlign: 'center',
@@ -132,8 +133,8 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
           alignItems: 'center',
         },
         statusText: {
-          fontSize: fontSize.small - 1,
-          fontWeight: 'bold',
+          fontSize: DESIGN_TOKENS.fontSize.xs,
+          fontWeight: FONT_WEIGHT.normal,
           textAlign: 'center',
         },
         emptyContainer: {
@@ -305,7 +306,7 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
             >
               {/* 花盆图标 — presentation SSoT (STAGE-01); no Droplets on stage chrome */}
               <View style={[styles.pot, { backgroundColor: badgeColor + '30' }]}>
-                <Icon size={24} color={badgeColor} />
+                <Icon size={18} color={badgeColor} />
               </View>
               {/* 人名 */}
               <Text style={styles.personName} numberOfLines={1}>
@@ -316,7 +317,7 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
                 style={[
                   styles.statusBadge,
                   {
-                    backgroundColor: badgeColor + '20',
+                    backgroundColor: badgeColor + '18',
                     opacity: badgeOpacity,
                   },
                 ]}
