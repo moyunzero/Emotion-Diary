@@ -1,7 +1,6 @@
 import { formatLocaleDate } from "@/shared/formatting";
 import {
   filterDashboardEntries,
-  getDashboardEntryItemType,
   type DashboardFilterType,
 } from "@/shared/entries/dashboardFilter";
 import {
@@ -14,7 +13,6 @@ import {
 } from "@/shared/weather/weatherNarrative";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { FlashList, FlashListRef, ListRenderItem } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { CloudSun, Flame, Leaf, Sprout } from "lucide-react-native";
 import React, {
@@ -26,10 +24,13 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  FlatList,
   Pressable,
   Text,
   View,
   useWindowDimensions,
+  type FlatList as FlatListType,
+  type ListRenderItem,
 } from "react-native";
 import { useShallow } from "zustand/shallow";
 import {
@@ -49,7 +50,11 @@ import { AppSegmentedControl } from "./ui/AppSegmentedControl";
 import { AppScreenShell } from "./AppScreenShell";
 import Avatar from "./Avatar";
 import EntryCard from "./EntryCard";
-import { RevisitBanner } from "./retention/RevisitBanner";
+import {
+  RevisitBanner,
+  useRevisitBannerVisibility,
+} from "./retention/RevisitBanner";
+import { Toast } from "./Toast";
 import WeatherStation from "./WeatherStation";
 
 // Type alias for dashboard filter (shared with dashboardFilter.ts)
@@ -87,8 +92,15 @@ const Dashboard: React.FC = () => {
       effectiveLocale: state.effectiveLocale,
     }))
   );
-  const [filter, setFilter] = useState<DashboardFilter>("active");
-  const listRef = useRef<FlashListRef<DashboardDayItem>>(null);
+  const [filter, setFilter] = useState<DashboardFilter>("all");
+  // G-35-1: FlatList host — FlashList 2 absolute recycle still vanished mid-scroll
+  const listRef = useRef<FlatListType<DashboardDayItem>>(null);
+  /** Soft-delete success toast — lives on Dashboard so it survives EntryCard unmount (D-12). */
+  const [recycleToast, setRecycleToast] = useState<{
+    message: string;
+    type: "success";
+    duration: number;
+  } | null>(null);
   /** App Preview：下滑时强制刷屏，避免 simctl 静止不写帧 */
   const [asoFramePulse, setAsoFramePulse] = useState(0);
   const asoPulseRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -129,13 +141,16 @@ const Dashboard: React.FC = () => {
   }, []);
 
   // 保存过滤偏好（键 dashboard_filter 不变 · D-21）
-  // 换分段 = 换视图：FlashList key={filter} 重挂，自然从顶开始，避免回收窗口错位空白
+  // 换分段回顶：scrollToOffset，不 key=filter 重挂（重挂首帧测高会把卡片明显上拽）
   const handleFilterChange = useCallback(
     (newFilter: DashboardFilter) => {
       if (newFilter === filter) return;
       setFilter(newFilter);
       AsyncStorage.setItem("dashboard_filter", newFilter).catch((err) => {
         console.error("保存过滤偏好失败:", err);
+      });
+      requestAnimationFrame(() => {
+        listRef.current?.scrollToOffset({ offset: 0, animated: false });
       });
     },
     [filter],
@@ -151,11 +166,6 @@ const Dashboard: React.FC = () => {
     () => buildDashboardDaySections(filteredEntries, new Date(), effectiveLocale),
     [filteredEntries, effectiveLocale],
   );
-
-  const getItemType = useCallback((item: DashboardDayItem) => {
-    if (item.type === "dayHeader") return "dayHeader";
-    return getDashboardEntryItemType(item.entry);
-  }, []);
 
   const segmentItems = useMemo(
     () =>
@@ -196,11 +206,21 @@ const Dashboard: React.FC = () => {
     [t, filter],
   );
   const EmptyFilterIcon = EMPTY_FILTER_ICONS[filter];
+  const { show: showRevisitBanner, dismiss: dismissRevisitBanner } =
+    useRevisitBannerVisibility(entries);
 
   // 焚烧处理函数已在 EntryCard 内部处理，这里无需操作
   const handleBurn = useCallback((_id: string) => {
     // EntryCard 内部会调用 burnEntry，这里保留空函数用于兼容
   }, []);
+
+  const handleMovedToRecycle = useCallback(() => {
+    setRecycleToast({
+      message: t("alerts.moveToRecycle.success"),
+      type: "success",
+      duration: 2500,
+    });
+  }, [t]);
 
   const renderItem = useCallback<ListRenderItem<DashboardDayItem>>(
     ({ item }) => {
@@ -218,9 +238,21 @@ const Dashboard: React.FC = () => {
           </View>
         );
       }
-      return <EntryCard entry={item.entry} onBurn={handleBurn} />;
+      return (
+        <EntryCard
+          entry={item.entry}
+          onBurn={handleBurn}
+          onMovedToRecycle={handleMovedToRecycle}
+        />
+      );
     },
-    [handleBurn, styles.dayHeader, styles.dayHeaderText, colors.text.secondary],
+    [
+      handleBurn,
+      handleMovedToRecycle,
+      styles.dayHeader,
+      styles.dayHeaderText,
+      colors.text.secondary,
+    ],
   );
 
   const keyExtractor = useCallback(
@@ -232,19 +264,6 @@ const Dashboard: React.FC = () => {
   const goToRecord = useCallback(() => {
     router.push("/record");
   }, [router]);
-
-  // 渲染列表头部（WeatherStation + RevisitBanner；记一笔入口 = 中间 Tab + 空态 primary CTA · D-28 reopen）
-  const renderListHeader = useCallback(
-    () => (
-      <View>
-        <View style={styles.weatherSection}>
-          <WeatherStation />
-        </View>
-        <RevisitBanner entries={entries} />
-      </View>
-    ),
-    [styles.weatherSection, entries],
-  );
 
   return (
     <AppScreenShell edges={["top", "left", "right"]} showHeader={false}>
@@ -318,7 +337,12 @@ const Dashboard: React.FC = () => {
         ) : null}
       </View>
 
-      {/* Sticky 通栏分段筛选 — 替换标题+数量+漏斗下拉（D-19..D-22） */}
+      {/* Calm layer (D-05): title already in styles.header — WeatherStation above sticky filter */}
+      <View style={styles.weatherSection}>
+        <WeatherStation />
+      </View>
+
+      {/* Sticky secondary chrome (D-02) — outside list, under the calm layer */}
       <View style={styles.listHeader}>
         <AppSegmentedControl
           segments={segmentItems}
@@ -329,10 +353,10 @@ const Dashboard: React.FC = () => {
         />
       </View>
 
-      {/* List - 包含天气站作为头部；key=filter 换分段重挂，避免 scrollToOffset+回收错位 */}
-      <FlashList
-        key={filter}
+      {/* List — FlatList host (G-35-1); omit ListHeader when banner hidden; no key=filter remount */}
+      <FlatList
         ref={listRef}
+        style={styles.flashList}
         contentContainerStyle={[
           styles.flashListContent,
           {
@@ -345,8 +369,14 @@ const Dashboard: React.FC = () => {
         data={listItems}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        getItemType={getItemType}
-        ListHeaderComponent={renderListHeader}
+        ListHeaderComponent={
+          showRevisitBanner ? (
+            <RevisitBanner
+              entries={entries}
+              onDismiss={dismissRevisitBanner}
+            />
+          ) : null
+        }
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View
@@ -376,7 +406,16 @@ const Dashboard: React.FC = () => {
           </View>
         }
         showsVerticalScrollIndicator={false}
+        removeClippedSubviews={false}
       />
+      {recycleToast ? (
+        <Toast
+          message={recycleToast.message}
+          type={recycleToast.type}
+          duration={recycleToast.duration}
+          onHide={() => setRecycleToast(null)}
+        />
+      ) : null}
     </AppScreenShell>
   );
 };

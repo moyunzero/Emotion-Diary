@@ -21,10 +21,13 @@
     "retention": "Reminders & retention",
     "account": "Other"
   },
+  "dataSecurity": {
+    "privacyFootnote": "Entries stay on this device by default; cloud sync is optional. Export and share are not a cloud backup."
+  },
   "recycleBin": {
     "title": "Recycle bin",
-    "subtextEmpty": "No deleted entries",
-    "subtextCount": "{{count}} restorable"
+    "subtextEmpty": "Deleted entries go to the bin — restore or delete forever; it won’t auto-empty",
+    "subtextCount": "{{count}} recoverable · Delete → bin → restore or delete forever"
   },
   "account": {
     "logout": "Sign out",

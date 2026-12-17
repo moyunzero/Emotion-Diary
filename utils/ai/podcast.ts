@@ -29,7 +29,6 @@ const getDefaultPodcast = (
   const recentEntries = data.filter((e) => now - e.timestamp < periodMs);
   const totalCount = recentEntries.length;
   const resolvedCount = recentEntries.filter((e) => e.status === 'resolved').length;
-  const resolveRate = totalCount > 0 ? (resolvedCount / totalCount) * 100 : 0;
 
   if (totalCount === 0) {
     return t('fallbacks.podcast.empty');
@@ -37,18 +36,11 @@ const getDefaultPodcast = (
 
   const periodText =
     period === 'week' ? t('fallbacks.podcast.periodWeek') : t('fallbacks.podcast.periodMonth');
-  const rateText =
-    resolveRate >= 70
-      ? t('fallbacks.podcast.rateHigh')
-      : resolveRate >= 40
-        ? t('fallbacks.podcast.rateMedium')
-        : t('fallbacks.podcast.rateLow');
 
   return t('fallbacks.podcast.default', {
     periodText,
     totalCount,
     resolvedCount,
-    rateText,
   });
 };
 
@@ -114,7 +106,6 @@ export const generateEmotionPodcast = async (
       periodLabel,
       totalCount,
       resolvedCount,
-      resolveRatePct: Math.round((resolvedCount / totalCount) * 100),
       avgMoodLevel: avgMoodLevel.toFixed(1),
       topTrigger,
     });

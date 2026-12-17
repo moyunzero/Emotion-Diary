@@ -11,7 +11,7 @@ interface CareCountLineProps {
 }
 
 /**
- * Garden first-screen care line (D-19): 「本周照料了 N 次」.
+ * Garden first-screen care line: 「这周，陪这些关系写下了 N 笔」.
  * Digit color is always text.primary — including N=0.
  */
 const CareCountLineComponent: React.FC<CareCountLineProps> = ({ entries }) => {

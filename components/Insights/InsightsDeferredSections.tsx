@@ -112,16 +112,15 @@ export function InsightsDeferredSections({
 
   return (
     <>
+      <EmotionReleaseArchive entries={entries} />
+      <OnThisDayInsightsCard entries={entries} />
       <HealingProgress
         totalCount={totalCount}
         resolvedCount={resolvedCount}
         pendingStage={pendingStage}
         onMilestoneShown={onMilestoneShown}
       />
-
       <EmotionPodcast />
-      <EmotionReleaseArchive entries={entries} />
-      <OnThisDayInsightsCard entries={entries} />
       <TriggerInsight entries={entries} />
       <GardenFooter
         thisMonthCount={thisMonthCount}

@@ -17,8 +17,8 @@
     "body": "If you left feelings on this day before, they'll gently appear here. No need to force a new entry."
   },
   "personSlot": {
-    "label": "On this day · with them",
-    "rowA11y": "View entries from this day in {{year}}"
+    "label": "On this day · you once",
+    "rowA11y": "View what you once wrote on this day in {{year}}"
   },
   "a11y": {
     "back": "Back to Insights",

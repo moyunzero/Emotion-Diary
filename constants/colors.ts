@@ -13,6 +13,15 @@ export const COLORS_LIGHT = {
   brandPressed: '#A8355B',
   brandSoft: '#FCE4EB',
 
+  // COLOR-01 secondary roles — same literals as hairline / brand / brandSoft (D-01 / D-10)
+  chipBorder: '#F0E0E4',
+  chipSelectedBorder: '#C2416B',
+  chipWash: '#FCE4EB',
+  secondaryButtonFg: '#C2416B',
+  refreshTint: '#FCE4EB',
+  stageBarFill: '#FCE4EB',
+  chartAccent: '#FCE4EB',
+
   // Legacy aliases → same literals as brand / brandPressed / brandSoft (D-03)
   primary: '#C2416B',
   primaryDark: '#A8355B',
@@ -185,6 +194,15 @@ export const COLORS_NIGHT = {
   brand: '#F08AA8',
   brandPressed: '#E4769A',
   brandSoft: '#3A2229',
+
+  // COLOR-01 secondary roles — same literals as hairline / brand / brandSoft (D-01 / D-10)
+  chipBorder: '#3F3138',
+  chipSelectedBorder: '#F08AA8',
+  chipWash: '#3A2229',
+  secondaryButtonFg: '#F08AA8',
+  refreshTint: '#3A2229',
+  stageBarFill: '#3A2229',
+  chartAccent: '#3A2229',
 
   primary: '#F08AA8',
   primaryDark: '#E4769A',

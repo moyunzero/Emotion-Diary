@@ -150,3 +150,39 @@ describe('echoStripContract — clip chips + haptic (ECHO-02 / A1 disclosure / D
     expect(smokeFn).not.toMatch(/entry-echo-clip-chips/);
   });
 });
+
+describe('echoStripContract — first-frame dual-seed (ECHO-05 / D-01..D-05)', () => {
+  it('applies weatherStripHighlight whenever playing without reduceMotion gate (D-03)', () => {
+    // GREEN end-state: isThisEntryPlaying && styles.weatherStripHighlight (no reduceMotion && between)
+    expect(entryCardSource).toMatch(
+      /isThisEntryPlaying\s*&&\s*styles\.weatherStripHighlight/,
+    );
+  });
+
+  it('seeds rose ink with INK_PLAY_SEED in [0.08, 0.12] via Math.max (D-01 D-02)', () => {
+    expect(entryCardSource).toMatch(/\bINK_PLAY_SEED\b/);
+    const seedMatch = entryCardSource.match(
+      /INK_PLAY_SEED\s*=\s*(0\.\d+|1(?:\.0+)?)/,
+    );
+    expect(seedMatch).not.toBeNull();
+    const seed = Number(seedMatch![1]);
+    expect(seed).toBeGreaterThanOrEqual(0.08);
+    expect(seed).toBeLessThanOrEqual(0.12);
+    expect(entryCardSource).toMatch(
+      /Math\.max\s*\([\s\S]{0,120}(?:inkProgressRatio|INK_PLAY_SEED)/,
+    );
+  });
+
+  it('keeps preview gate so ink seed only applies with hasVisiblePreview (D-04)', () => {
+    expect(entryCardSource).toMatch(/hasVisiblePreview/);
+    // GREEN end-state: Math.max(..., INK_PLAY_SEED) sits on the hasVisiblePreview branch
+    expect(entryCardSource).toMatch(
+      /hasVisiblePreview[\s\S]{0,400}Math\.max\s*\([\s\S]{0,120}INK_PLAY_SEED/,
+    );
+  });
+
+  it('still bans waveform / scrubber / seek chrome (D-05)', () => {
+    expect(entryCardSource).not.toMatch(/Waveform|Scrubber|seekTo\(/);
+    expect(entryCardPlaybackSource).not.toMatch(/Waveform|Scrubber/);
+  });
+});

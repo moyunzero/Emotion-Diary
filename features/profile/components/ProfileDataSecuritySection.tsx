@@ -85,6 +85,10 @@ export function ProfileDataSecuritySection({
     <>
       <ProfileSectionHeader title={tProfile("sections.dataSecurity")} />
 
+      <ScreenFootnote>
+        {tProfile("dataSecurity.privacyFootnote")}
+      </ScreenFootnote>
+
       {user ? (
         <ScreenFootnote>{tSync("sectionHint")}</ScreenFootnote>
       ) : null}

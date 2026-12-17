@@ -1,5 +1,6 @@
 import { MoodLevel, Status, type MoodEntry } from "@/types";
-import { resolveRevisitSubtitleKey } from "@/shared/retention/resolveRevisitSubtitleKey";
+import { resolveGardenPresentation } from "@/shared/garden/growthStage";
+import { resolveRevisitPresentationKey } from "@/shared/retention/resolveRevisitPresentationKey";
 
 function makeEntry(
   partial: Partial<MoodEntry> & { id: string; timestamp: number },
@@ -17,21 +18,30 @@ function makeEntry(
   };
 }
 
-const STAGES = ["seed", "sprout", "seedling", "bud", "bloom"] as const;
-
-describe("resolveRevisitSubtitleKey", () => {
-  it("returns seed for empty entries", () => {
-    expect(resolveRevisitSubtitleKey([])).toBe("seed");
+describe("resolveRevisitPresentationKey", () => {
+  it("returns empty for empty visible entries (D-05 / D-06)", () => {
+    expect(resolveRevisitPresentationKey([])).toBe("empty");
+    expect(
+      resolveGardenPresentation({ resolveRate: 0, entryCount: 0 }).presentation,
+    ).toBe("empty");
   });
 
-  it("returns seed or sprout for low resolve rate", () => {
+  it("returns wilt for ≥5 entries with rate < 0.2 and previous null (D-05)", () => {
     const entries = [
       makeEntry({ id: "a", timestamp: 1, status: Status.ACTIVE }),
       makeEntry({ id: "b", timestamp: 2, status: Status.ACTIVE }),
+      makeEntry({ id: "c", timestamp: 3, status: Status.ACTIVE }),
+      makeEntry({ id: "d", timestamp: 4, status: Status.ACTIVE }),
+      makeEntry({ id: "e", timestamp: 5, status: Status.ACTIVE }),
     ];
-    const stage = resolveRevisitSubtitleKey(entries);
-    expect(STAGES).toContain(stage);
-    expect(["seed", "sprout"]).toContain(stage);
+    expect(resolveRevisitPresentationKey(entries)).toBe("wilt");
+    expect(
+      resolveGardenPresentation({
+        resolveRate: 0,
+        entryCount: 5,
+        previousPresentation: null,
+      }).presentation,
+    ).toBe("wilt");
   });
 
   it("returns bloom for all-resolved entries", () => {
@@ -40,7 +50,7 @@ describe("resolveRevisitSubtitleKey", () => {
       makeEntry({ id: "b", timestamp: 2, status: Status.RESOLVED }),
       makeEntry({ id: "c", timestamp: 3, status: Status.RESOLVED }),
     ];
-    expect(resolveRevisitSubtitleKey(entries)).toBe("bloom");
+    expect(resolveRevisitPresentationKey(entries)).toBe("bloom");
   });
 
   it("returns seedling for 2/4 resolved entries", () => {
@@ -50,10 +60,10 @@ describe("resolveRevisitSubtitleKey", () => {
       makeEntry({ id: "c", timestamp: 3, status: Status.ACTIVE }),
       makeEntry({ id: "d", timestamp: 4, status: Status.ACTIVE }),
     ];
-    expect(resolveRevisitSubtitleKey(entries)).toBe("seedling");
+    expect(resolveRevisitPresentationKey(entries)).toBe("seedling");
   });
 
-  it("does not throw when only soft-deleted entries exist", () => {
+  it("returns empty when only soft-deleted entries exist", () => {
     const entries = [
       makeEntry({
         id: "a",
@@ -61,7 +71,7 @@ describe("resolveRevisitSubtitleKey", () => {
         deletedAt: Date.now(),
       }),
     ];
-    expect(() => resolveRevisitSubtitleKey(entries)).not.toThrow();
-    expect(resolveRevisitSubtitleKey(entries)).toBe("seed");
+    expect(() => resolveRevisitPresentationKey(entries)).not.toThrow();
+    expect(resolveRevisitPresentationKey(entries)).toBe("empty");
   });
 });

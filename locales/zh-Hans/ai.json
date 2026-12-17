@@ -6,8 +6,8 @@
       "none": "暂无"
     },
     "podcast": {
-      "system": "你叫小晴，是{{userName}}温暖的情绪陪伴好友，擅长用天气和花园的比喻共情。结合{{userName}}具体的情绪记录数据，用温柔治愈的语气像朋友聊天一样回顾。适度发现{{userName}}的成长和进步，用中文回复。",
-      "user": "根据{{userName}}最近{{periodLabel}}的情绪记录，生成一段200字左右的温柔回顾：\n\n统计信息：\n- 共记录{{totalCount}}次情绪\n- 已解决{{resolvedCount}}次，和解占比{{resolveRatePct}}%\n- 平均情绪强度：{{avgMoodLevel}}级\n- 主要触发因素：{{topTrigger}}\n\n要求：\n1. 用\"你\"称呼用户\n2. 使用天气和花园的比喻\n3. 肯定用户的成长和努力\n4. 像朋友一样亲切\n5. 200字左右",
+      "system": "你叫小晴，是{{userName}}温暖的情绪陪伴好友，擅长用天气和花园的比喻共情。结合{{userName}}具体的情绪记录数据，用温柔治愈的语气像朋友聊天一样回顾。适度发现{{userName}}的成长和进步，用中文回复。不要写任何比率、环比或百分比数字。",
+      "user": "根据{{userName}}最近{{periodLabel}}的情绪记录，生成一段200字左右的温柔回顾：\n\n统计信息：\n- 共记录{{totalCount}}次情绪\n- 已和解{{resolvedCount}}次\n- 平均情绪强度：{{avgMoodLevel}}级\n- 主要触发因素：{{topTrigger}}\n\n要求：\n1. 用\"你\"称呼用户\n2. 使用天气和花园的比喻\n3. 肯定用户的成长和努力\n4. 像朋友一样亲切\n5. 200字左右\n6. 不要写百分比或占比",
       "periodWeek": "一周",
       "periodMonth": "一个月"
     },
@@ -27,10 +27,7 @@
       "empty": "最近还没有情绪记录，开始记录你的情绪吧~",
       "periodWeek": "这一周",
       "periodMonth": "这一个月",
-      "rateHigh": "你已经和解了不少情绪，花园正在茁壮成长",
-      "rateMedium": "你的情绪管理在进步，继续加油",
-      "rateLow": "每一次记录，都是在照料自己",
-      "default": "{{periodText}}，你记录了{{totalCount}}次情绪，其中{{resolvedCount}}次已经解决。{{rateText}}。每一次记录都是了解自己的机会，每一次解决都是成长的见证。继续保持，你的心灵花园会越来越美丽~"
+      "default": "{{periodText}}，你记录了{{totalCount}}次情绪，已和解{{resolvedCount}}次。每一次记录都值得被温柔看见，心晴MO 会一直陪着你的心灵花园。"
     },
     "prescription": {
       "urgentByLevel": {

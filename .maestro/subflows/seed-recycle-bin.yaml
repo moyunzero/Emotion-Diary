@@ -43,14 +43,14 @@ appId: com.moyunzero.emotiondiary
     index: 0
 - tapOn:
     id: entry-delete-button
-# RN Alert 无 testID；cancel=index 0，destructive confirm=index 1（移至回收站 / Move to recycle bin）
+# RN Alert 无 testID；dismiss=index 0（UI-SPEC SAFE-02: 先不删 / Keep entry），destructive confirm=index 1
 - extendedWaitUntil:
-    visible: "取消"
+    visible: "先不删"
     timeout: 5000
 - tapOn:
     index: 1
 - extendedWaitUntil:
-    notVisible: "取消"
+    notVisible: "先不删"
     timeout: 10000
 - runFlow:
     file: open-url.yaml

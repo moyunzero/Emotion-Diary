@@ -20,7 +20,7 @@ const S = {
 } as const;
 
 const MAX_ROWS = 3;
-const DASHED_BORDER = "rgba(251,113,133,0.35)";
+const DASHED_BORDER = "rgba(251,113,133,0.28)";
 
 type OnThisDayPersonSlotProps = {
   readonly entries: readonly MoodEntry[];
@@ -47,7 +47,7 @@ function createOnThisDayPersonSlotStyles(colors: ColorPalette) {
       fontWeight: "700",
       lineHeight: 16,
       color: colors.text.secondary,
-      letterSpacing: 0.4,
+      letterSpacing: 0.6,
     },
     row: {
       flexDirection: "row",
@@ -64,6 +64,7 @@ function createOnThisDayPersonSlotStyles(colors: ColorPalette) {
       fontWeight: "700",
       lineHeight: 16,
       color: colors.primaryDark,
+      letterSpacing: 0.2,
       minWidth: 40,
     },
     preview: {

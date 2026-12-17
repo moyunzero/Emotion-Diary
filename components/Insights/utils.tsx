@@ -1,25 +1,52 @@
-import { Flower2, Leaf, Sprout, Sun, TreeDeciduous } from 'lucide-react-native';
+import {
+  Flower2,
+  Leaf,
+  Sprout,
+  Sun,
+  TreeDeciduous,
+  WheatOff,
+} from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import React from 'react';
 import type { ColorPalette } from '@/constants/colors';
 import { MOOD_CONFIG } from '../../constants';
 import {
   growthStageFromRate,
+  resolveGardenPresentation,
+  type GardenPresentationId,
   type GrowthStageId,
 } from '../../shared/garden/growthStage';
 import { getMondayWeekRangeContaining } from '../../shared/time-range';
 import { MoodLevel } from '../../types';
 import { getMoodIcon } from '../../utils/moodIconUtils';
 
-const GROWTH_STAGE_ICONS: Record<
-  GrowthStageId,
-  typeof Flower2 | typeof TreeDeciduous | typeof Leaf | typeof Sprout
-> = {
+type StageIcon =
+  | typeof Flower2
+  | typeof TreeDeciduous
+  | typeof Leaf
+  | typeof Sprout
+  | typeof WheatOff;
+
+const GROWTH_STAGE_ICONS: Record<GrowthStageId, StageIcon> = {
   bloom: Flower2,
   bud: TreeDeciduous,
   seedling: Leaf,
   sprout: Sprout,
   seed: Sprout,
+};
+
+const PRESENTATION_ICONS: Record<GardenPresentationId, StageIcon> = {
+  ...GROWTH_STAGE_ICONS,
+  wilt: WheatOff,
+  empty: Sprout,
+};
+
+export type GardenPresentationPalette = {
+  bloomingColor: string;
+  growingColor: string;
+  seedColor: string;
+  wiltDustColor: string;
+  emptyPotColor: string;
 };
 
 type InsightsT = TFunction<'insights'>;
@@ -80,37 +107,6 @@ export const getMoodFlowerStatus = (level: number | null, t: InsightsT) => {
   return t('utils.flowerStatus.seed');
 };
 
-// 获取花盆状态
-export const getFlowerPotStatus = (
-  resolveRate: number,
-  colors: {
-    bloomingColor: string;
-    growingColor: string;
-    needWaterColor: string;
-  },
-  t: InsightsT,
-) => {
-  if (resolveRate >= 0.7) {
-    return {
-      status: 'blooming',
-      label: t('utils.potStatus.blooming'),
-      color: colors.bloomingColor,
-    };
-  } else if (resolveRate >= 0.3) {
-    return {
-      status: 'growing',
-      label: t('utils.potStatus.growing'),
-      color: colors.growingColor,
-    };
-  } else {
-    return {
-      status: 'needWater',
-      label: t('utils.potStatus.needWater'),
-      color: colors.needWaterColor,
-    };
-  }
-};
-
 // 获取成长阶段（stage id 来自 shared/garden；label/icon 留在 UI）
 export const getGrowthStage = (rate: number, t: InsightsT) => {
   const stage = growthStageFromRate(rate);
@@ -120,3 +116,59 @@ export const getGrowthStage = (rate: number, t: InsightsT) => {
     icon: GROWTH_STAGE_ICONS[stage],
   };
 };
+
+function colorForPresentation(
+  presentation: GardenPresentationId,
+  colors: GardenPresentationPalette,
+): string {
+  switch (presentation) {
+    case 'bloom':
+      return colors.bloomingColor;
+    case 'bud':
+    case 'seedling':
+    case 'sprout':
+      return colors.growingColor;
+    case 'seed':
+      return colors.seedColor;
+    case 'wilt':
+      return colors.wiltDustColor;
+    case 'empty':
+      return colors.emptyPotColor;
+  }
+}
+
+function labelForPresentation(
+  presentation: GardenPresentationId,
+  t: InsightsT,
+): string {
+  if (presentation === 'wilt' || presentation === 'empty') {
+    return t(`utils.presentation.${presentation}`);
+  }
+  return t(`utils.growthStage.${presentation}`);
+}
+
+/**
+ * Thin UI wrapper over resolveGardenPresentation — i18n + icon + color only.
+ * Zero rate-threshold math here (D-14 / STAGE-01).
+ */
+export function getGardenPresentationView(
+  input: {
+    resolveRate: number;
+    entryCount: number;
+    previousPresentation?: GardenPresentationId | null;
+  },
+  colors: GardenPresentationPalette,
+  t: InsightsT,
+) {
+  const resolved = resolveGardenPresentation(input);
+  const { presentation, engineStage, leftWilt } = resolved;
+  return {
+    presentation,
+    engineStage,
+    leftWilt,
+    label: labelForPresentation(presentation, t),
+    reviveLabel: t('utils.presentation.revive'),
+    icon: PRESENTATION_ICONS[presentation],
+    color: colorForPresentation(presentation, colors),
+  };
+}

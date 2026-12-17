@@ -21,7 +21,7 @@ describe("retention copy via i18n", () => {
     const { i18n } = await import("@/i18n");
     await i18n.changeLanguage("zh-Hans");
     expect(i18n.t("revisitBanner.subtitle.bloom", { ns: "retention" })).toMatch(
-      /花园|花/,
+      /盛开|记/,
     );
   });
 
@@ -42,6 +42,50 @@ describe("retention copy via i18n", () => {
     expect(zh.length).toBeGreaterThan(0);
     expect(en.length).toBeGreaterThan(0);
     expect(zh).not.toBe(en);
+  });
+
+  // D-02 / D-05 / UI-SPEC Wave 0: presentation title keys (companionship, not missed-days)
+  const PRESENTATION_TITLE_IDS = [
+    "empty",
+    "seed",
+    "sprout",
+    "seedling",
+    "bud",
+    "bloom",
+    "wilt",
+  ] as const;
+
+  it("revisitBanner.title.{presentationId} zh companionship is non-empty", async () => {
+    const { i18n } = await import("@/i18n");
+    await i18n.changeLanguage("zh-Hans");
+    // Wave 0: keys land in 30-02 — cast until typed catalog includes title.*
+    const tRetention = i18n.t.bind(i18n) as (
+      key: string,
+      options: { ns: "retention" },
+    ) => string;
+    for (const id of PRESENTATION_TITLE_IDS) {
+      const title = tRetention(`revisitBanner.title.${id}`, { ns: "retention" });
+      expect(title.length).toBeGreaterThan(0);
+      expect(title).not.toBe(`revisitBanner.title.${id}`);
+      expect(title).not.toMatch(/天前|应该|浇浇水|缺水|catch.?up|streak/i);
+      expect(title).toMatch(/还在|安静/);
+    }
+  });
+
+  it("revisitBanner.title.{presentationId} en companionship is non-empty", async () => {
+    const { i18n } = await import("@/i18n");
+    await i18n.changeLanguage("en-US");
+    const tRetention = i18n.t.bind(i18n) as (
+      key: string,
+      options: { ns: "retention" },
+    ) => string;
+    for (const id of PRESENTATION_TITLE_IDS) {
+      const title = tRetention(`revisitBanner.title.${id}`, { ns: "retention" });
+      expect(title.length).toBeGreaterThan(0);
+      expect(title).not.toBe(`revisitBanner.title.${id}`);
+      expect(title).not.toMatch(/days ago|you should|catch.?up|streak|water/i);
+      expect(title).toMatch(/still (here|quiet)/i);
+    }
   });
 
   it("weeklyBanner.body bridges share card zh", async () => {

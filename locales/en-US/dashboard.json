@@ -4,13 +4,13 @@
   },
   "filter": {
     "all": "All entries",
-    "active": "Open",
+    "active": "On my mind",
     "resolved": "Resolved",
     "burned": "Ashes",
     "buttonA11y": "Filter, showing {{label}}",
-    "buttonHint": "Open the filter menu to view all, open, resolved, or burned entries",
-    "activeA11y": "Filter: Open",
-    "activeHint": "Show only open mood entries",
+    "buttonHint": "Open the filter menu to view all, on my mind, resolved, or burned entries",
+    "activeA11y": "Filter: Entries still on your mind",
+    "activeHint": "Show only entries still on your mind",
     "resolvedA11y": "Filter: Resolved",
     "resolvedHint": "Show only resolved entries",
     "burnedA11y": "Filter: Ashes",
@@ -18,7 +18,7 @@
     "allA11y": "Filter: All entries",
     "allHint": "Show all mood entries",
     "segment": {
-      "active": "Open",
+      "active": "On my mind",
       "resolved": "Done",
       "burned": "Ash",
       "all": "All"
@@ -165,7 +165,7 @@
     "burnA11y": "Burn it out",
     "burnHint": "Burn this entry to release the feeling — content cannot be restored",
     "deleteA11y": "Delete this mood entry",
-    "deleteHint": "Delete this entry — it cannot be undone",
+    "deleteHint": "Delete this entry — it moves to the recycle bin and can be restored from Profile",
     "deleteAshAction": "Delete ash forever",
     "swipeResolve": "Resolve",
     "swipeBurn": "Burn",
@@ -228,9 +228,11 @@
       "bodyRetry": "Couldn't play the recording — please try again"
     },
     "moveToRecycle": {
-      "title": "Move to recycle bin",
-      "message": "Move this entry to the recycle bin? You can restore it from Profile.\n\n\"{{excerpt}}\"",
-      "confirm": "Move to recycle bin"
+      "title": "Delete this entry?",
+      "message": "Delete “{{identity}}”? It will move to the recycle bin — restore from Profile.",
+      "confirm": "Delete",
+      "dismiss": "Keep entry",
+      "success": "In the recycle bin — restore from Profile"
     },
     "burn": {
       "title": "Burn it out",

@@ -12,13 +12,28 @@ export type InsightsColors = {
   readonly text: string;
   readonly textSecondary: string;
   readonly cardBg: string;
+  /** Bloom / transient revive accent (ritual.resolve). */
   readonly bloomingColor: string;
+  /** Mid-growth light-map for sprout/seedling/bud (ritual.burn). */
   readonly growingColor: string;
-  readonly needWaterColor: string;
+  /**
+   * Dormant seed chrome (soft sand) — former need-water field; no watering role.
+   * Seed presentation still light-maps via growingColor at call sites (D-16).
+   */
+  readonly dormantSeedColor: string;
+  /** Wilt dust — distinguishable from seed/empty (D-16 / UI-SPEC). */
+  readonly wiltDustColor: string;
+  /** Empty pot chrome — gray.400; never wilt (D-03). */
+  readonly emptyPotColor: string;
 };
+
+/** Light wilt dust `#8A6A62`; night paired dusty mauve for contrast on plum. */
+const WILT_DUST_LIGHT = '#8A6A62';
+const WILT_DUST_NIGHT = '#B8958C';
 
 /** Runtime palette for on-screen Insights UI (NIGHT-02 / Pattern 4). */
 export function getInsightsColors(colors: ColorPalette): InsightsColors {
+  const night = colors.bg.toLowerCase() !== COLORS_LIGHT.bg.toLowerCase();
   return {
     primary: colors.brand,
     secondary: colors.brand,
@@ -30,7 +45,9 @@ export function getInsightsColors(colors: ColorPalette): InsightsColors {
     cardBg: colors.surface,
     bloomingColor: colors.ritual.resolve,
     growingColor: colors.ritual.burn,
-    needWaterColor: colors.brandPressed,
+    dormantSeedColor: '#B8956A',
+    wiltDustColor: night ? WILT_DUST_NIGHT : WILT_DUST_LIGHT,
+    emptyPotColor: colors.gray[400],
   };
 }
 

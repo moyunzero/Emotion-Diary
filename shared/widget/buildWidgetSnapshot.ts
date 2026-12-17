@@ -4,6 +4,7 @@
  */
 
 import { excludeSoftDeletedEntries, isSoftDeleted } from '../entries/visibility';
+import { computeResolveRate } from '../garden/computeResolveRate';
 import { growthStageFromRate } from '../garden/growthStage';
 import type { WeatherCondition } from '../weather/weatherNarrative';
 import { MoodEntry, Status } from '../../types';
@@ -39,14 +40,6 @@ function weatherBucketFromEntries(
   return 'sunny';
 }
 
-/** Inline computeResolveRate from services/gardenMilestone (shared ↛ services). */
-function resolveRate(entries: readonly MoodEntry[]): number {
-  const visible = excludeSoftDeletedEntries(entries);
-  if (visible.length === 0) return 0;
-  const resolved = visible.filter((e) => e.status === Status.RESOLVED).length;
-  return resolved / visible.length;
-}
-
 /**
  * Build a privacy-safe widget snapshot (D-01, D-02, D-06, D-09).
  * Empty / no eligible entries → sunny + seed + entryCountActive 0.
@@ -64,7 +57,7 @@ export function buildWidgetSnapshot(
     schemaVersion: WIDGET_SNAPSHOT_SCHEMA_VERSION,
     updatedAt: now,
     weatherBucket: weatherBucketFromEntries(entries),
-    growthStage: growthStageFromRate(resolveRate(entries)),
+    growthStage: growthStageFromRate(computeResolveRate(entries)),
     entryCountActive,
   };
 }

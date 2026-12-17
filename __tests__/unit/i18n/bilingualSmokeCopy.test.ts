@@ -45,7 +45,7 @@ describe("bilingual end-to-end copy smoke", () => {
       /care for yourself/i,
     );
     expect(i18n.t("utils.weekdays.1", { ns: "insights" })).toMatch(/mon/i);
-    expect(i18n.t("revisitBanner.action", { ns: "retention" })).toBe("Log now");
+    expect(i18n.t("revisitBanner.action", { ns: "retention" })).toBe("Go record");
     expect(i18n.t("weeklyBanner.action", { ns: "retention" })).toMatch(
       /review/i,
     );

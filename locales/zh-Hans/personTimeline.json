@@ -31,5 +31,19 @@
     "title": "时间线暂时打不开",
     "body": "请返回后重试；若仍失败，重启应用后再试。",
     "action": "返回花园"
+  },
+  "feedback": {
+    "stillWiltProgress": "和解有记下；这段关系还在慢慢回暖"
+  },
+  "mentalMap": {
+    "summary": "你曾经记下 {{count}} 笔；最近多是{{weather}}。",
+    "summarySparse": "你曾经记下 {{count}} 笔。",
+    "weather": {
+      "sunny": "偏暖",
+      "cloudy": "微凉",
+      "rainy": "偏湿",
+      "stormy": "闷热纠结"
+    },
+    "scrollToDiary": "下滑看日记"
   }
 }

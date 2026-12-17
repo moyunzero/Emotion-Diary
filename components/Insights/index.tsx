@@ -1,4 +1,3 @@
-import { countPendingEntries } from "@/shared/entries/dashboardFilter";
 import { excludeSoftDeletedEntries } from "@/shared/entries/visibility";
 import { DESIGN_TOKENS } from "@/constants/colors";
 import { useThemeStyles } from "@/hooks/useThemeStyles";
@@ -6,7 +5,14 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useHapticFeedback } from "../../hooks/useHapticFeedback";
 import { useResponsiveStyles } from "../../hooks/useResponsiveStyles";
 import {
@@ -60,36 +66,14 @@ const InsightsComponent: React.FC = () => {
   );
   const entries = useAppStore((state) => state.entries);
   const responsive = useResponsiveStyles();
-  const pendingStyles = useMemo(
-    () =>
-      StyleSheet.create({
-        row: {
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: DESIGN_TOKENS.spacing.sm,
-          marginBottom: responsive.spacing.cardGap,
-          paddingVertical: responsive.padding.card * 0.6,
-          paddingHorizontal: responsive.padding.card,
-        },
-        digit: {
-          fontSize: responsive.fontSize.body,
-          fontWeight: "400",
-          color: colors.text.primary,
-        },
-        label: {
-          fontSize: DESIGN_TOKENS.fontSize.base,
-          fontWeight: "400",
-          color: colors.text.secondary,
-        },
-      }),
-    [colors, responsive],
-  );
   const { trigger } = useHapticFeedback();
   const tabBarHeight = useBottomTabBarHeight();
   const [pendingStage, setPendingStage] = useState<GrowthStageId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [gardenRefreshKey, setGardenRefreshKey] = useState(0);
   const userId = useAppStore((state) => state.user?.id ?? null);
+  const syncFromCloud = useAppStore((state) => state.syncFromCloud);
 
   useEffect(() => {
     void loadPendingMilestone(userId).then((pending) => {
@@ -106,6 +90,28 @@ const InsightsComponent: React.FC = () => {
     setPendingStage(null);
   }, [trigger, userId]);
 
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      if (userId) {
+        await syncFromCloud();
+      } else {
+        setGardenRefreshKey((k) => k + 1);
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }, [userId, syncFromCloud]);
+
+  const refreshControl = (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      tintColor={colors.refreshTint}
+      colors={[colors.refreshTint]}
+    />
+  );
+
   const visibleEntries = useMemo(
     () => excludeSoftDeletedEntries(entries),
     [entries],
@@ -117,7 +123,6 @@ const InsightsComponent: React.FC = () => {
       return {
         total: 0,
         resolved: 0,
-        pending: 0,
         thisMonthCount: 0,
         lastMonthCount: 0,
       };
@@ -156,7 +161,6 @@ const InsightsComponent: React.FC = () => {
     return {
       total: visibleEntries.length,
       resolved: resolvedCount,
-      pending: countPendingEntries(visibleEntries),
       thisMonthCount,
       lastMonthCount,
     };
@@ -166,15 +170,28 @@ const InsightsComponent: React.FC = () => {
   const maxWidth = responsive.layout.maxContentWidth;
   const horizontalPadding = responsive.padding.horizontal;
 
-  // 如果没有任何条目，显示整体空状态
+  // 如果没有任何条目，显示整体空状态（固定标题 + PTR，signed-in recovery）
   if (visibleEntries.length === 0) {
     return (
-      <AppScreenShell edges={["top", "left", "right"]} showHeader={false}>
-        <View
-          testID="insights-screen"
-          style={{ flex: 1, paddingBottom: tabBarHeight }}
-        >
-          <EmptyGarden />
+      <AppScreenShell
+        edges={["top", "left", "right"]}
+        showHeader={false}
+        scrollable={false}
+      >
+        <View testID="insights-screen" style={{ flex: 1 }}>
+          <GardenHeader totalEntries={0} resolvedCount={0} />
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              flexGrow: 1,
+              paddingBottom: tabBarHeight,
+            }}
+            refreshControl={refreshControl}
+          >
+            <View key={gardenRefreshKey} style={{ flex: 1 }}>
+              <EmptyGarden />
+            </View>
+          </ScrollView>
         </View>
       </AppScreenShell>
     );
@@ -184,73 +201,74 @@ const InsightsComponent: React.FC = () => {
     <AppScreenShell
       edges={["top", "left", "right"]}
       showHeader={false}
-      scrollable
-      removeClippedSubviews
-      contentContainerStyle={{ paddingBottom: tabBarHeight }}
+      scrollable={false}
     >
       <View testID="insights-screen" style={{ flex: 1 }}>
-      {/* 内容包装器 - 在大屏设备上居中显示 */}
-      <View style={[shellStyles.contentWrapper, { maxWidth }]}>
-        {/* 花园主题头部 */}
-        <GardenHeader
-          totalEntries={stats.total}
-          resolvedCount={stats.resolved}
-        />
+        {/* 内容包装器 - 在大屏设备上居中显示 */}
+        <View style={[shellStyles.contentWrapper, { maxWidth, flex: 1 }]}>
+          {/* 花园主题头部 — fixed sibling outside refreshing ScrollView (D-11) */}
+          <GardenHeader
+            totalEntries={stats.total}
+            resolvedCount={stats.resolved}
+          />
 
-        <View
-          style={[shellStyles.content, { paddingHorizontal: horizontalPadding }]}
-        >
-          <WeeklyReviewBanner entries={visibleEntries} />
-
-          {/* First screen (D-18): 本周 → 关系 → 照料 */}
-          <WeeklyMoodWeather entries={visibleEntries} />
-          <RelationshipGarden entries={visibleEntries} />
-          <CareCountLine entries={visibleEntries} />
-
-          <View
-            testID="insights-pending-count"
-            accessible
-            accessibilityLabel={`${stats.pending} ${t("healing.stats.pending")}`}
-            style={pendingStyles.row}
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: tabBarHeight }}
+            refreshControl={refreshControl}
+            removeClippedSubviews
           >
-            <Text style={pendingStyles.digit}>{stats.pending}</Text>
-            <Text style={pendingStyles.label}>{t("healing.stats.pending")}</Text>
-          </View>
-
-          {/* 「更多回看」 accordion (D-22 / D-26) — default collapsed; no persist */}
-          <View style={shellStyles.moreSection}>
-            <Pressable
-              testID="insights-more-accordion"
-              style={({ pressed }) => [
-                shellStyles.moreHeader,
-                pressed && shellStyles.moreHeaderPressed,
+            <View
+              key={gardenRefreshKey}
+              style={[
+                shellStyles.content,
+                { paddingHorizontal: horizontalPadding },
               ]}
-              onPress={() => setMoreOpen((open) => !open)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: moreOpen }}
-              accessibilityLabel={t("more.toRevisit")}
             >
-              <Text style={shellStyles.moreHeaderText}>{t("more.toRevisit")}</Text>
-              {moreOpen ? (
-                <ChevronUp size={18} color={colors.text.secondary} />
-              ) : (
-                <ChevronDown size={18} color={colors.text.secondary} />
-              )}
-            </Pressable>
+              <WeeklyReviewBanner entries={visibleEntries} />
 
-            <InsightsDeferredSections
-              expanded={moreOpen}
-              entries={visibleEntries}
-              thisMonthCount={stats.thisMonthCount}
-              lastMonthCount={stats.lastMonthCount}
-              resolvedCount={stats.resolved}
-              totalCount={stats.total}
-              pendingStage={pendingStage}
-              onMilestoneShown={handleMilestoneShown}
-            />
-          </View>
+              {/* First screen (D-18): 本周 → 关系 → 照料 */}
+              <WeeklyMoodWeather entries={visibleEntries} />
+              <RelationshipGarden entries={visibleEntries} />
+              <CareCountLine entries={visibleEntries} />
+
+              {/* 「更多回看」 accordion (D-22 / D-26) — default collapsed; no persist */}
+              <View style={shellStyles.moreSection}>
+                <Pressable
+                  testID="insights-more-accordion"
+                  style={({ pressed }) => [
+                    shellStyles.moreHeader,
+                    pressed && shellStyles.moreHeaderPressed,
+                  ]}
+                  onPress={() => setMoreOpen((open) => !open)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: moreOpen }}
+                  accessibilityLabel={t("more.toRevisit")}
+                >
+                  <Text style={shellStyles.moreHeaderText}>
+                    {t("more.toRevisit")}
+                  </Text>
+                  {moreOpen ? (
+                    <ChevronUp size={18} color={colors.text.secondary} />
+                  ) : (
+                    <ChevronDown size={18} color={colors.text.secondary} />
+                  )}
+                </Pressable>
+
+                <InsightsDeferredSections
+                  expanded={moreOpen}
+                  entries={visibleEntries}
+                  thisMonthCount={stats.thisMonthCount}
+                  lastMonthCount={stats.lastMonthCount}
+                  resolvedCount={stats.resolved}
+                  totalCount={stats.total}
+                  pendingStage={pendingStage}
+                  onMilestoneShown={handleMilestoneShown}
+                />
+              </View>
+            </View>
+          </ScrollView>
         </View>
-      </View>
       </View>
     </AppScreenShell>
   );

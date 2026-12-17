@@ -7,8 +7,10 @@ import {
   growthStageFromRate,
   type GrowthStageId,
 } from '../shared/garden/growthStage';
-import { excludeSoftDeletedEntries } from '../shared/entries/visibility';
-import { MoodEntry, Status } from '../types';
+import { computeResolveRate } from '../shared/garden/computeResolveRate';
+import { MoodEntry } from '../types';
+
+export { computeResolveRate } from '../shared/garden/computeResolveRate';
 
 export type { GrowthStageId };
 
@@ -44,15 +46,6 @@ export function getMilestonePendingKey(userId: string | null): string {
 
 function getGrowthStageRank(stage: GrowthStageId): number {
   return STAGE_RANK[stage];
-}
-
-export function computeResolveRate(entries: readonly MoodEntry[]): number {
-  const visible = excludeSoftDeletedEntries([...entries]);
-  if (visible.length === 0) {
-    return 0;
-  }
-  const resolved = visible.filter((e) => e.status === Status.RESOLVED).length;
-  return resolved / visible.length;
 }
 
 export function detectStageCrossing(

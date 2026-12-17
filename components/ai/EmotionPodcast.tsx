@@ -1,12 +1,14 @@
 import { Loader2, Mic, RefreshCw, Share2 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useResponsiveStyles } from '@/hooks/useResponsiveStyles';
 import { useThemeStyles } from '@/hooks/useThemeStyles';
 import { formatLocaleDate } from '@/shared/formatting';
 import { useAppStore } from '../../store/useAppStore';
 import { DESIGN_TOKENS } from '@/constants/colors';
+import { AppButton } from '@/components/ui/AppButton';
+import { AppSegmentedControl } from '@/components/ui/AppSegmentedControl';
 
 /**
  * Emotion podcast card — AI-generated mood recap
@@ -33,7 +35,7 @@ const EmotionPodcast: React.FC = () => {
         header: {
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 10,
+          gap: DESIGN_TOKENS.spacing.sm,
           marginBottom: 4,
         },
         title: {
@@ -44,50 +46,11 @@ const EmotionPodcast: React.FC = () => {
         subtitle: {
           fontSize: fontSize.small,
           color: colors.text.secondary,
-          marginBottom: 16,
+          marginBottom: DESIGN_TOKENS.spacing.lg,
           marginLeft: 34,
         },
         periodSelector: {
-          flexDirection: 'row',
-          gap: 12,
-          marginBottom: 16,
-        },
-        periodButton: {
-          flex: 1,
-          paddingVertical: 10,
-          paddingHorizontal: 16,
-          borderRadius: DESIGN_TOKENS.borderRadius.md,
-          backgroundColor: colors.gray[100],
-          alignItems: 'center',
-        },
-        periodButtonActive: {
-          backgroundColor: colors.primary,
-        },
-        periodButtonText: {
-          fontSize: fontSize.body,
-          fontWeight: '500',
-          color: colors.text.secondary,
-        },
-        periodButtonTextActive: {
-          color: colors.text.inverse,
-        },
-        generateButton: {
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          paddingVertical: padding.vertical,
-          paddingHorizontal: padding.horizontal,
-          borderRadius: borderRadius.card,
-          backgroundColor: colors.primaryDark,
-        },
-        generateButtonDisabled: {
-          opacity: 0.6,
-        },
-        generateButtonText: {
-          fontSize: fontSize.cardTitle,
-          fontWeight: '600',
-          color: colors.text.inverse,
+          marginBottom: DESIGN_TOKENS.spacing.lg,
         },
         podcastCard: {
           backgroundColor: colors.background.secondary,
@@ -192,62 +155,28 @@ const EmotionPodcast: React.FC = () => {
       <Text style={styles.subtitle}>{t('podcast.ui.subtitle')}</Text>
 
       {!emotionPodcast && (
-        <View style={styles.periodSelector}>
-          <TouchableOpacity
-            style={[
-              styles.periodButton,
-              selectedPeriod === 'week' && styles.periodButtonActive,
-            ]}
-            onPress={() => setSelectedPeriod('week')}
-          >
-            <Text
-              style={[
-                styles.periodButtonText,
-                selectedPeriod === 'week' && styles.periodButtonTextActive,
-              ]}
-            >
-              {t('podcast.ui.periodWeek')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.periodButton,
-              selectedPeriod === 'month' && styles.periodButtonActive,
-            ]}
-            onPress={() => setSelectedPeriod('month')}
-          >
-            <Text
-              style={[
-                styles.periodButtonText,
-                selectedPeriod === 'month' && styles.periodButtonTextActive,
-              ]}
-            >
-              {t('podcast.ui.periodMonth')}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        <AppSegmentedControl
+          segments={[
+            { value: 'week' as const, label: t('podcast.ui.periodWeek') },
+            { value: 'month' as const, label: t('podcast.ui.periodMonth') },
+          ]}
+          value={selectedPeriod}
+          onChange={setSelectedPeriod}
+          testID="emotion-podcast-period"
+          style={styles.periodSelector}
+        />
       )}
 
       {!emotionPodcast ? (
-        <TouchableOpacity
-          style={[styles.generateButton, isGenerating && styles.generateButtonDisabled]}
+        <AppButton
+          label={t('podcast.ui.generateButton', { period: periodLabel })}
           onPress={handleGenerate}
-          disabled={isGenerating}
-        >
-          {isGenerating ? (
-            <>
-              <ActivityIndicator size="small" color={colors.text.inverse} />
-              <Text style={styles.generateButtonText}>{t('podcast.ui.generating')}</Text>
-            </>
-          ) : (
-            <>
-              <Mic size={20} color={colors.text.inverse} />
-              <Text style={styles.generateButtonText}>
-                {t('podcast.ui.generateButton', { period: periodLabel })}
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
+          loading={isGenerating}
+          loadingLabel={t('podcast.ui.generating')}
+          variant="primary"
+          fullWidth
+          testID="emotion-podcast-generate"
+        />
       ) : (
         <View style={styles.podcastCard}>
           <View style={styles.podcastHeader}>

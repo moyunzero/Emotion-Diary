@@ -22,6 +22,8 @@ interface RecordButtonProps {
   readonly disabled?: boolean;
   /** 编辑等场景：更小主按钮，减少纵向占用 */
   readonly compact?: boolean;
+  /** M1c：已有片段时 idle 文案用「再录一段」(D-15) */
+  readonly hasClips?: boolean;
 }
 
 function RecordButtonLabel({
@@ -46,6 +48,7 @@ function RecordButtonLabel({
 export const RecordButton: React.FC<RecordButtonProps> = ({
   disabled = false,
   compact = false,
+  hasClips = false,
 }) => {
   const { t } = useTranslation("record");
   const { colors } = useThemeStyles();
@@ -184,7 +187,7 @@ export const RecordButton: React.FC<RecordButtonProps> = ({
           <View style={styles.buttonContent}>
             <StopCircle size={iconSize} color={colors.text.inverse} />
             <RecordButtonLabel style={textStyle}>
-              {t("audio.recordButton.releaseToStop")}
+              {t("audio.dock.holdRecording")}
             </RecordButtonLabel>
           </View>
         );
@@ -235,7 +238,9 @@ export const RecordButton: React.FC<RecordButtonProps> = ({
           <View style={styles.buttonContent}>
             <Mic size={iconSize} color={colors.text.inverse} />
             <RecordButtonLabel style={textStyle}>
-              {t("audio.recordButton.holdToTalk")}
+              {hasClips
+                ? t("audio.dock.holdClips")
+                : t("audio.dock.holdIdle")}
             </RecordButtonLabel>
           </View>
         );

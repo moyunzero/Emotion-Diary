@@ -7,6 +7,7 @@ import {
   resolvePeopleLabel,
   resolveTriggerLabel,
 } from "@/i18n/resolvePresetLabel";
+import { formatEntryConfirmIdentity } from "@/shared/entries/formatEntryConfirmIdentity";
 import { toIntlLocale } from "@/shared/formatting";
 import {
   inkProgressRatio,
@@ -35,8 +36,8 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { captureRef } from "react-native-view-shot";
+import { ClipSafeSwipeRow } from "./ClipSafeSwipeRow";
 import { MOOD_CONFIG } from "../../constants";
 import { useHapticFeedback } from "../../hooks/useHapticFeedback";
 import { useAppStore } from "../../store/useAppStore";
@@ -66,10 +67,20 @@ type ResolvePhase = "idle" | "confirm" | "ceremony";
 interface EntryCardProps {
   entry: MoodEntry;
   onBurn?: (id: string) => void;
+  /** Optional: parent list continuity (e.g. D-10 scroll restore after editor). */
+  onEditModalVisibleChange?: (visible: boolean) => void;
+  /**
+   * After confirmed soft-delete — host Toast on a parent that survives card unmount
+   * (Dashboard; EntryCard-local toast dies when the row leaves FlashList).
+   */
+  onMovedToRecycle?: () => void;
 }
 
 // 确保Android LayoutAnimation配置生效（在应用启动时执行）
 // 这个配置应该在应用启动时执行一次，但为了确保，我们在使用时也会检查
+/** First-frame rose ink floor while playing (ECHO-05 / D-02); call-site only. */
+const INK_PLAY_SEED = 0.1;
+
 const ensureLayoutAnimationEnabled = () => {
   if (Platform.OS === "android") {
     if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -141,7 +152,12 @@ const makeImageFromView = async (
  * Displays a single mood entry with options to edit, resolve, or burn.
  * Uses React.memo with a custom comparison function for performance optimization.
  */
-const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
+const EntryCardComponent: React.FC<EntryCardProps> = ({
+  entry,
+  onBurn,
+  onEditModalVisibleChange,
+  onMovedToRecycle,
+}) => {
   const { t } = useTranslation("dashboard");
   const { width, height } = useWindowDimensions();
   const { colors } = useThemeStyles();
@@ -194,17 +210,15 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
     resolvedPeopleLabels.length > 0
       ? resolvedPeopleLabels.join(t("entryCard.peopleJoiner"))
       : t("entryCard.relatedPersonFallback");
-  const contentExcerpt = useMemo(() => {
-    const maxLen = 30;
-    return `${entry.content.substring(0, maxLen)}${entry.content.length > maxLen ? "..." : ""}`;
-  }, [entry.content]);
-
   const weatherStripColor =
     colors.weather[moodLevelToWeatherStripKey(entry.moodLevel)].icon;
   const hasVisiblePreview = entry.content.trim().length > 0;
   const inkRatio =
     !isBurned && isThisEntryPlaying && hasVisiblePreview
-      ? inkProgressRatio(playbackPosition, playbackDuration)
+      ? Math.max(
+          inkProgressRatio(playbackPosition, playbackDuration),
+          INK_PLAY_SEED,
+        )
       : 0;
 
   // Weather strip opacity breath ~1.6s while playing; Reduce Motion → static (D-04 / D-06)
@@ -286,22 +300,32 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
 
   const handleDelete = () => {
     void (async () => {
+      // D-06 / D-09: collapse same beat before Alert — no LayoutAnimation wait
+      setIsExpanded(false);
+      const identity = formatEntryConfirmIdentity({
+        timestamp: entry.timestamp,
+        moodLevel: entry.moodLevel,
+        locale: effectiveLocale,
+      });
       const confirmed = await confirmAlert({
         title: i18n.t("alerts.moveToRecycle.title", { ns: "dashboard" }),
         message: i18n.t("alerts.moveToRecycle.message", {
           ns: "dashboard",
-          excerpt: contentExcerpt,
+          identity,
         }),
         confirmLabel: i18n.t("alerts.moveToRecycle.confirm", {
           ns: "dashboard",
         }),
-        cancelLabel: i18n.t("actions.cancel", { ns: "common" }),
+        cancelLabel: i18n.t("alerts.moveToRecycle.dismiss", {
+          ns: "dashboard",
+        }),
         destructive: true,
       });
+      // D-08: cancel stays collapsed — do not setIsExpanded(true)
       if (!confirmed) return;
       triggerHaptic("error");
       deleteEntry(entry.id);
-      setIsExpanded(false);
+      onMovedToRecycle?.();
     })();
   };
 
@@ -428,6 +452,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
     triggerHaptic("light");
     useAppStore.getState().stopAudio();
     setIsEditModalVisible(true);
+    onEditModalVisibleChange?.(true);
   };
 
   /** D-40: system ActionSheet Edit/Delete/Cancel — Delete still goes through confirmAlert */
@@ -464,7 +489,13 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
   if (isBurned) {
     return (
       <View style={styles.wrapper} testID="mood-entry-card">
-        <View style={[styles.container, styles.burnedContainer]}>
+        <View style={[styles.container, styles.burnedContainer]} collapsable={false}>
+          <View
+            pointerEvents="none"
+            accessible={false}
+            importantForAccessibility="no"
+            style={[styles.containerChrome, styles.burnedChrome]}
+          />
           <TouchableOpacity
             onPress={() => {
               ensureLayoutAnimationEnabled();
@@ -553,8 +584,10 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
     );
   }
 
+  // FlashList v2 needs a single host view per cell — Fragment siblings (modals)
+  // can inflate firstItemOffset / leave a tall blank under the sticky filter.
   return (
-    <>
+    <View collapsable={false}>
       <View
         style={[styles.wrapper, { position: "relative" }]}
         ref={viewRef}
@@ -562,9 +595,20 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
         testID="mood-entry-card"
         onLayout={(e) => setLayout(e.nativeEvent.layout)}
       >
-        <Animated.View
+        <View
           style={[styles.container, isResolved && styles.resolvedContainer]}
+          collapsable={false}
         >
+          {/* Childless chrome — radius lives here so content never sits under rounded clipPath (G-35-1) */}
+          <View
+            pointerEvents="none"
+            accessible={false}
+            importantForAccessibility="no"
+            style={[
+              styles.containerChrome,
+              isResolved && styles.resolvedContainer,
+            ]}
+          />
           {/* Left weather strip — breath while playing; Reduce Motion thickens (D-04 / D-06) */}
           <Animated.View
             pointerEvents="none"
@@ -574,9 +618,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
             style={[
               styles.weatherStrip,
               { backgroundColor: weatherStripColor },
-              isThisEntryPlaying &&
-                reduceMotion &&
-                styles.weatherStripHighlight,
+              isThisEntryPlaying && styles.weatherStripHighlight,
               !reduceMotion && isThisEntryPlaying
                 ? { opacity: weatherBreathOpacity }
                 : null,
@@ -679,30 +721,27 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
               </TouchableOpacity>
             );
 
-            // D-41 ACTIVE-only swipe; D-42 strip stays outside swipe child
+            // D-41 ACTIVE-only swipe; D-42 strip stays outside swipe child.
+            // G-35-1: do NOT use RNGH ReanimatedSwipeable (hardcoded overflow:hidden).
             return isActive ? (
-              <ReanimatedSwipeable
-                friction={2}
-                rightThreshold={40}
-                overshootFriction={8}
-                dragOffsetFromRightEdge={24}
-                renderRightActions={(_progress, _translation, methods) => (
+              <ClipSafeSwipeRow
+                renderRightActions={(close) => (
                   <EntryCardSwipeActions
                     styles={styles}
                     isPreparing={isPreparing}
                     onResolvePress={() => {
-                      methods.close();
+                      close();
                       handleResolvePress();
                     }}
                     onBurnPress={() => {
-                      methods.close();
+                      close();
                       handleBurnPress();
                     }}
                   />
                 )}
               >
                 {cardBody}
-              </ReanimatedSwipeable>
+              </ClipSafeSwipeRow>
             ) : (
               cardBody
             );
@@ -734,7 +773,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
             onBurnPress={handleBurnPress}
             onDelete={handleDelete}
           />
-        </Animated.View>
+        </View>
 
         <ResolveCeremonyHost
           visible={resolvePhase === "ceremony"}
@@ -758,13 +797,16 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({ entry, onBurn }) => {
       <EditEntryModal
         entry={entry}
         visible={isEditModalVisible}
-        onClose={() => setIsEditModalVisible(false)}
+        onClose={() => {
+          setIsEditModalVisible(false);
+          onEditModalVisibleChange?.(false);
+        }}
         onSuccess={() => {
           triggerHaptic("success");
           setIsExpanded(false);
         }}
       />
-    </>
+    </View>
   );
 };
 
@@ -795,7 +837,8 @@ const areEntryCardPropsEqual = (
       prevProps.entry.deadline !== nextProps.entry.deadline ||
       prevProps.entry.burnedAt !== nextProps.entry.burnedAt ||
       prevProps.entry.resolvedAt !== nextProps.entry.resolvedAt ||
-      prevProps.onBurn !== nextProps.onBurn
+      prevProps.onBurn !== nextProps.onBurn ||
+      prevProps.onEditModalVisibleChange !== nextProps.onEditModalVisibleChange
     ) {
       return false;
     }

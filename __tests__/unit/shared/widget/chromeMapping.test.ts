@@ -110,7 +110,7 @@ describe('mapSnapshotToChrome', () => {
     expect(chrome.weatherMaterialKey).toBe(
       WIDGET_WEATHER_ICON_KEYS.rainy.material,
     );
-    expect(chrome.growthStageTitleZh).toBe('开花');
+    expect(chrome.growthStageTitleZh).toBe('盛开');
     expect(chrome.growthStageTitleEn).toBe('Bloom');
     expect(chrome.brand).toBe('心晴');
     assertNoForbidOrCountKeys(chrome);
@@ -148,10 +148,13 @@ describe('WIDGET_WEATHER_ICON_KEYS / WIDGET_GROWTH_STAGE_TITLES', () => {
   it('locks Insights growth stage bilingual titles', () => {
     expect(WIDGET_GROWTH_STAGE_TITLES).toEqual({
       seed: { zh: '种子', en: 'Seed' },
-      sprout: { zh: '发芽', en: 'Sprout' },
-      seedling: { zh: '幼苗', en: 'Seedling' },
-      bud: { zh: '花苞', en: 'Bud' },
-      bloom: { zh: '开花', en: 'Bloom' },
+      sprout: { zh: '萌芽', en: 'Sprout' },
+      seedling: { zh: '安静生长', en: 'Quiet growth' },
+      bud: { zh: '含苞', en: 'Bud' },
+      bloom: { zh: '盛开', en: 'Bloom' },
     });
+    expect(WIDGET_GROWTH_STAGE_TITLES).not.toHaveProperty('wilt');
+    expect(WIDGET_GROWTH_STAGE_TITLES).not.toHaveProperty('empty');
+    expect(WIDGET_GROWTH_STAGE_TITLES).not.toHaveProperty('revive');
   });
 });

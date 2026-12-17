@@ -86,6 +86,8 @@ interface MoodFormProps {
   onMicPress?: () => void;
   /** 录音会话已展开时高亮麦标 */
   micActive?: boolean;
+  /** 内联录音码头（D-14）：插在 content/mic 行之后、人物之前；树由 EntryEditor 拥有 */
+  audioDock?: React.ReactNode;
   getPeopleLabel?: (item: string) => string;
   getTriggerLabel?: (item: string) => string;
   peopleSectionTitle?: string;
@@ -127,6 +129,7 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
   onContentBlur,
   onMicPress,
   micActive = false,
+  audioDock = null,
   getPeopleLabel = (item) => item,
   getTriggerLabel = (item) => item,
   peopleSectionTitle,
@@ -242,10 +245,7 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
                     setMoodTipVisible(true);
                     triggerHaptic("light");
                   }}
-                  style={[
-                    styles.moodButton,
-                    isSelected && styles.moodButtonSelected,
-                  ]}
+                  style={styles.moodButton}
                   accessibilityRole="button"
                   accessibilityLabel={tRecord("moodSelector.accessibilityLabel", {
                     label: moodLabel,
@@ -321,7 +321,10 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
           />
           {onMicPress ? (
             <TouchableOpacity
-              style={styles.micButton}
+              style={[
+                styles.micButton,
+                micActive && styles.micButtonActive,
+              ]}
               onPress={onMicPress}
               accessibilityRole="button"
               accessibilityLabel={tRecord("mic.a11y")}
@@ -339,28 +342,22 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
         </View>
       </View>
 
-      {compactMode && !showAdvanced ? (
-        <TouchableOpacity
-          style={styles.advancedToggle}
-          onPress={() => toggleAdvanced(true)}
-          accessibilityRole="button"
-          accessibilityLabel={tRecord("advanced.expandA11y")}
-          testID="mood-extras-expand"
-        >
-          <Text style={styles.advancedToggleText}>
-            {tRecord("advanced.foldLabel")}
-          </Text>
-          <AppIcon
-            name={ChevronDown}
-            size={DESIGN_TOKENS.iconSize.sm}
-            color={colors.text.secondary}
-          />
-        </TouchableOpacity>
-      ) : null}
+      {/* D-14: EntryEditor-owned recording dock slot — immediately under content/mic */}
+      {audioDock}
 
-      {showAdvanced ? (
-        <>
-      {/* 3. Deadline */}
+      {/* 3. People Tags — always visible (D-08); before deadline */}
+      <TagSelector
+        title={peopleSectionTitle ?? tRecord("sections.people.title")}
+        options={allPeople}
+        selected={selectedPeople}
+        customOptions={customPeopleOptions}
+        onToggle={onPeopleToggle}
+        onAdd={(val) => handleAddCustomTag("people", val)}
+        onDelete={(val) => handleDeleteCustomTag("people", val)}
+        getLabel={getPeopleLabel}
+      />
+
+      {/* 4. Deadline — always visible (D-08) */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>
           {tRecord("sections.deadline.title")}
@@ -424,31 +421,41 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
         )}
       </View>
 
-      {/* 4. People Tags */}
-      <TagSelector
-        title={peopleSectionTitle ?? tRecord("sections.people.title")}
-        options={allPeople}
-        selected={selectedPeople}
-        customOptions={customPeopleOptions}
-        onToggle={onPeopleToggle}
-        onAdd={(val) => handleAddCustomTag("people", val)}
-        onDelete={(val) => handleDeleteCustomTag("people", val)}
-        getLabel={getPeopleLabel}
-      />
+      {/* D-09 / D-11: fold gates triggers only — showAdvanced still defaults from !compactMode */}
+      {compactMode && !showAdvanced ? (
+        <TouchableOpacity
+          style={styles.advancedToggle}
+          onPress={() => toggleAdvanced(true)}
+          accessibilityRole="button"
+          accessibilityLabel={tRecord("advanced.expandA11y")}
+          testID="mood-extras-expand"
+        >
+          <Text style={styles.advancedToggleText}>
+            {tRecord("advanced.foldLabel")}
+          </Text>
+          <AppIcon
+            name={ChevronDown}
+            size={DESIGN_TOKENS.iconSize.sm}
+            color={colors.text.secondary}
+          />
+        </TouchableOpacity>
+      ) : null}
 
-      {/* 5. Trigger Tags（最后一节，无底边距，由 Record 操作栏统一控制上下间距） */}
-      <TagSelector
-        title={triggersSectionTitle ?? tRecord("sections.triggers.title")}
-        options={allTriggers}
-        selected={selectedTriggers}
-        customOptions={customTriggerOptions}
-        onToggle={onTriggersToggle}
-        onAdd={(val) => handleAddCustomTag("trigger", val)}
-        onDelete={(val) => handleDeleteCustomTag("trigger", val)}
-        prefix="#"
-        isLastSection
-        getLabel={getTriggerLabel}
-      />
+      {showAdvanced ? (
+        <>
+          {/* 5. Trigger Tags（折叠区；无底边距，由 Record 操作栏统一控制上下间距） */}
+          <TagSelector
+            title={triggersSectionTitle ?? tRecord("sections.triggers.title")}
+            options={allTriggers}
+            selected={selectedTriggers}
+            customOptions={customTriggerOptions}
+            onToggle={onTriggersToggle}
+            onAdd={(val) => handleAddCustomTag("trigger", val)}
+            onDelete={(val) => handleDeleteCustomTag("trigger", val)}
+            prefix="#"
+            isLastSection
+            getLabel={getTriggerLabel}
+          />
         </>
       ) : null}
 
@@ -586,6 +593,7 @@ const MoodFormComparison = (
       prevProps.onContentBlur !== nextProps.onContentBlur ||
       prevProps.onMicPress !== nextProps.onMicPress ||
       prevProps.micActive !== nextProps.micActive ||
+      prevProps.audioDock !== nextProps.audioDock ||
       prevProps.peopleSectionTitle !== nextProps.peopleSectionTitle ||
       prevProps.triggersSectionTitle !== nextProps.triggersSectionTitle ||
       prevProps.getPeopleLabel !== nextProps.getPeopleLabel ||

@@ -31,15 +31,15 @@
     "title": "This week's mood weather"
   },
   "care": {
-    "weekCount": "Cared for yourself {{n}} times this week"
+    "weekCount": "Wrote {{n}} notes with these relationships this week"
   },
   "more": {
     "toRevisit": "More to revisit"
   },
   "healing": {
-    "title": "Healing progress",
+    "title": "Garden lookback",
     "stats": {
-      "bloomed": "resolved",
+      "bloomed": "times making peace with yourself",
       "pending": "open"
     },
     "encouragement": "Marking an entry resolved helps your garden grow"
@@ -64,12 +64,12 @@
   },
   "relationship": {
     "title": "Relationship garden",
-    "subtitle": "Needs your care",
+    "subtitle": "Just sit with it — no rush",
     "empty": {
       "title": "No relationship seeds yet",
       "hint": "Add people when you record",
-      "cta": "Go record",
-      "ctaA11y": "Go record"
+      "cta": "Write an entry",
+      "ctaA11y": "Write an entry"
     },
     "potA11yHint": "View {{name}}'s emotion timeline",
     "healedCount": "{{resolved}}/{{total}} done"
@@ -129,7 +129,6 @@
     "subtitleEmpty": "After burning, gentle clues remain",
     "subtitleFilled": "Burned traces, growth kept",
     "metrics": {
-      "releaseRate": "Release rate",
       "burnedCount": "Burned",
       "burnedUnit": " entries"
     },
@@ -170,17 +169,22 @@
       "4": "A little wilted",
       "5": "Extra care today"
     },
-    "potStatus": {
-      "blooming": "In full bloom",
-      "growing": "Still growing",
-      "needWater": "Waiting for care"
-    },
     "growthStage": {
       "seed": "Seed",
       "sprout": "Sprout",
-      "seedling": "Seedling",
+      "seedling": "Quiet growth",
       "bud": "Bud",
       "bloom": "Bloom"
+    },
+    "presentation": {
+      "empty": "Quiet empty",
+      "wilt": "Wilt",
+      "revive": "Revive",
+      "wiltSubtitle": "A dry tangle inside",
+      "emptyHeading": "Growth hasn't started",
+      "emptyBody": "A note anytime is enough",
+      "emptyInvite": "Growth hasn't started — a note anytime is enough",
+      "stageUnavailable": "Can't read this stage — go back and try again"
     }
   }
 }

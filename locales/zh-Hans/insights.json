@@ -31,15 +31,15 @@
     "title": "本周情绪天气"
   },
   "care": {
-    "weekCount": "本周照料了 {{n}} 次"
+    "weekCount": "这周，陪这些关系写下了 {{n}} 笔"
   },
   "more": {
     "toRevisit": "更多回看"
   },
   "healing": {
-    "title": "治愈进度",
+    "title": "花园回望",
     "stats": {
-      "bloomed": "已和解",
+      "bloomed": "次与自己和解",
       "pending": "待处理"
     },
     "encouragement": "标记和解，花园就会长出新芽"
@@ -64,7 +64,7 @@
   },
   "relationship": {
     "title": "关系花园",
-    "subtitle": "需要你的关注",
+    "subtitle": "慢慢陪着就好",
     "empty": {
       "title": "还没有关系的种子",
       "hint": "记录时添加相关的人吧",
@@ -129,7 +129,6 @@
     "subtitleEmpty": "焚烧后会留下温和的复盘线索",
     "subtitleFilled": "释放情绪，留存成长痕迹",
     "metrics": {
-      "releaseRate": "释放率",
       "burnedCount": "已焚烧",
       "burnedUnit": "条"
     },
@@ -170,17 +169,22 @@
       "4": "有点蔫",
       "5": "多照料自己"
     },
-    "potStatus": {
-      "blooming": "盛开中",
-      "growing": "正在生长",
-      "needWater": "等你照料"
-    },
     "growthStage": {
       "seed": "种子",
-      "sprout": "发芽",
-      "seedling": "幼苗",
-      "bud": "花苞",
-      "bloom": "开花"
+      "sprout": "萌芽",
+      "seedling": "安静生长",
+      "bud": "含苞",
+      "bloom": "盛开"
+    },
+    "presentation": {
+      "empty": "安静空态",
+      "wilt": "枯萎",
+      "revive": "回春",
+      "wiltSubtitle": "心里有点干涩纠结",
+      "emptyHeading": "还没开始生长",
+      "emptyBody": "随时可以记一笔",
+      "emptyInvite": "还没开始生长，随时可以记一笔",
+      "stageUnavailable": "暂时读不到阶段，返回再试"
     }
   }
 }
