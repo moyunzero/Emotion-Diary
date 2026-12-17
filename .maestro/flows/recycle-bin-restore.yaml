@@ -7,14 +7,15 @@ appId: com.moyunzero.emotiondiary
       ENTRY_CONTENT: "Maestro E2E 回收站恢复测试"
 - tapOn:
     id: recycle-restore-button
-# RN Alert 无 testID；cancel=index 0，confirm=index 1（恢复 / Restore）
+# RN Alert 无 testID；SAFE copy：dismiss=留在回收站，confirm=恢复记录
+# 「恢复记录」同时命中 title；右下确认按钮用坐标（402×874 逻辑点）
 - extendedWaitUntil:
-    visible: "取消"
+    visible: "留在回收站"
     timeout: 5000
 - tapOn:
-    index: 1
+    point: "68%,57%"
 - extendedWaitUntil:
-    notVisible: "取消"
+    notVisible: "留在回收站"
     timeout: 10000
 - runFlow:
     file: ../subflows/open-url.yaml

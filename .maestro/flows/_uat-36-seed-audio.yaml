@@ -1,0 +1,85 @@
+appId: com.moyunzero.emotiondiary
+---
+# Phase 36 UAT helper: one diary entry with a local audio clip (guest)
+# Does not clearState — keeps current session; creates from 记一笔
+
+- runFlow:
+    when:
+      visible:
+        id: onboarding-skip-button
+    commands:
+      - tapOn:
+          id: onboarding-skip-button
+
+- tapOn:
+    id: tab-record
+- extendedWaitUntil:
+    visible:
+      id: mood-content-input
+    timeout: 30000
+
+# Select a mood so submit is enabled (a11y label from WeatherMoodPicker)
+- tapOn: "选择情绪等级：低落"
+
+- tapOn:
+    id: mood-content-input
+- inputText: "Phase36 UAT echo first-frame"
+
+# Reveal mic dock (FLOW-10), then hold-to-talk
+- tapOn:
+    id: mood-mic-button
+- runFlow:
+    when:
+      visible: "允许"
+    commands:
+      - tapOn: "允许"
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- extendedWaitUntil:
+    visible:
+      id: audio-record-button
+    timeout: 20000
+- longPressOn:
+    id: audio-record-button
+- extendedWaitUntil:
+    notVisible: "处理中..."
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "1 条"
+    timeout: 30000
+- takeScreenshot: .maestro/acceptance/36-echo-uat/01-create-clip
+
+- tapOn:
+    id: mood-submit-button
+# D-06: stay on write; dismiss ritual then deep-link home
+- runFlow:
+    when:
+      visible:
+        id: post-save-ritual-root
+    commands:
+      - tapOn:
+          id: post-save-ritual-root
+- runFlow:
+    file: ../subflows/open-url.yaml
+    env:
+      URL: emotiondiary://
+- extendedWaitUntil:
+    visible:
+      id: dashboard-header
+    timeout: 45000
+- extendedWaitUntil:
+    visible:
+      id: entry-echo-strip
+    timeout: 30000
+- takeScreenshot: .maestro/acceptance/36-echo-uat/02-dashboard-strip
+
+- tapOn:
+    id: entry-echo-strip
+- extendedWaitUntil:
+    visible:
+      id: entry-echo-strip-playing
+    timeout: 15000
+- takeScreenshot: .maestro/acceptance/36-echo-uat/03-playing-first-frame

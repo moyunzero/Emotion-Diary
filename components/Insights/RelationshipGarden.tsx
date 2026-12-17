@@ -94,12 +94,17 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
         potsContainer: {
           flexDirection: 'row',
           flexWrap: 'wrap',
-          justifyContent: 'space-between',
+          // flex-start + gap: odd last pot stays left (no hollow right cell).
+          justifyContent: 'flex-start',
+          columnGap: layout.gridGap,
           rowGap: layout.gridGap + 4,
         },
         potItem: {
           alignItems: 'center',
-          width: '48%',
+          // 2-col with columnGap: ~50% minus half gap via flexBasis.
+          width: '47%',
+          flexGrow: 0,
+          flexShrink: 0,
           minWidth: 120,
           minHeight: 44,
           borderRadius: borderRadius.card,
@@ -174,8 +179,7 @@ const RelationshipGardenComponent: React.FC<RelationshipGardenProps> = ({ entrie
       })
       .sort(
         (a, b) => (b.latestTimestamp ?? 0) - (a.latestTimestamp ?? 0),
-      )
-      .slice(0, 5);
+      );
   }, [entries]);
 
   const presentationPalette = useMemo(

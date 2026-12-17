@@ -135,10 +135,12 @@ export const AudioList: React.FC<AudioListProps> = ({
     <View style={containerStyle}>
       <FlatList
         data={audios}
+        extraData={audios}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={renderHeader}
         scrollEnabled={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContent}
       />
     </View>

@@ -3,28 +3,51 @@ appId: com.moyunzero.emotiondiary
 # 造数：记一笔 → 气象站软删 → Profile 回收站（断言条目可见）
 # 由父 flow 传入 ENTRY_CONTENT
 # 说明：Maestro 对 Tab 栏 tap 在 RN 下不稳定，导航改用 emotiondiary:// deep link
+# clearState 冷启动会先出现 onboarding；Skip 后 Host landing 到记一笔 Tab
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible:
-      id: dashboard-header
-    timeout: 90000
-- runFlow:
-    file: open-url.yaml
-    env:
-      URL: emotiondiary://record
+      id: onboarding-skip-button
+    timeout: 45000
+- tapOn:
+    id: onboarding-skip-button
 - extendedWaitUntil:
     visible:
       id: mood-content-input
     timeout: 60000
+# 等草稿 hydrate 结束，避免 loadDraft 把已选心情盖回 null
+- extendedWaitUntil:
+    visible:
+      id: mood-submit-button-disabled-reason
+    timeout: 10000
+- waitForAnimationToEnd
+# Write submit gate：须先选心情再写正文（可见字在父节点 a11yLabel 下，Maestro 用完整 label）
+- tapOn: "选择情绪等级：低落"
+- extendedWaitUntil:
+    visible: "还不能收好：先写一点或录一段语音"
+    timeout: 10000
 - tapOn:
     id: mood-content-input
 - inputText: ${ENTRY_CONTENT}
-- tapOn:
-    id: mood-submit-button
+# 收起键盘，避免挡住主按钮（对齐 018 点标题）
+- tapOn: "记录这一刻"
 - extendedWaitUntil:
     notVisible:
-      id: mood-content-input
+      id: mood-submit-button-disabled-reason
+    timeout: 10000
+- tapOn:
+    id: mood-submit-button
+# D-06：提交后留在记一笔并清空表单；仪式层可点掉
+- runFlow:
+    when:
+      visible:
+        id: post-save-ritual-root
+    commands:
+      - tapOn:
+          id: post-save-ritual-root
+- extendedWaitUntil:
+    visible: "还不能收好：先选个心情"
     timeout: 15000
 - runFlow:
     file: open-url.yaml
@@ -43,12 +66,11 @@ appId: com.moyunzero.emotiondiary
     index: 0
 - tapOn:
     id: entry-delete-button
-# RN Alert 无 testID；dismiss=index 0（UI-SPEC SAFE-02: 先不删 / Keep entry），destructive confirm=index 1
+# RN Alert 无 testID；SAFE-02 dismiss=先不删，destructive=删除（勿用 index，多机不稳定）
 - extendedWaitUntil:
     visible: "先不删"
     timeout: 5000
-- tapOn:
-    index: 1
+- tapOn: "删除"
 - extendedWaitUntil:
     notVisible: "先不删"
     timeout: 10000

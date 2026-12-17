@@ -22,16 +22,37 @@ appId: com.moyunzero.emotiondiary
     visible:
       id: mood-content-input
     timeout: 45000
+# Write submit gate：须先选心情再写正文（对齐 seed-recycle-bin）
+- extendedWaitUntil:
+    visible:
+      id: mood-submit-button-disabled-reason
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "选择情绪等级：低落"
+- extendedWaitUntil:
+    visible: "还不能收好：先写一点或录一段语音"
+    timeout: 10000
 - tapOn:
     id: mood-content-input
 - inputText: "UAT15 today gate (not prior-year)"
 - tapOn: "记录这一刻"
-- tapOn:
-    id: mood-submit-button
 - extendedWaitUntil:
     notVisible:
-      id: mood-content-input
-    timeout: 25000
+      id: mood-submit-button-disabled-reason
+    timeout: 10000
+- tapOn:
+    id: mood-submit-button
+# D-06：提交后留在记一笔并清空表单；仪式层可点掉（勿断言 mood-content-input 消失）
+- runFlow:
+    when:
+      visible:
+        id: post-save-ritual-root
+    commands:
+      - tapOn:
+          id: post-save-ritual-root
+- extendedWaitUntil:
+    visible: "还不能收好：先选个心情"
+    timeout: 15000
 - runFlow:
     file: ../subflows/open-url.yaml
     env:
@@ -40,6 +61,16 @@ appId: com.moyunzero.emotiondiary
     visible:
       id: insights-screen
     timeout: 45000
+# OTD 卡在「更多回看」折叠区内（D-22）；默认收起，须先展开
+- scrollUntilVisible:
+    element:
+      id: insights-more-accordion
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 60
+    centerElement: true
+- tapOn:
+    id: insights-more-accordion
 - scrollUntilVisible:
     element:
       id: "on-this-day-insights-card"

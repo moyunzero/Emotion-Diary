@@ -3,7 +3,7 @@
  * 显示单条语音的播放/暂停、时长、重命名、删除
  */
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   Modal,
   Pressable,
@@ -190,6 +190,10 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(audio.name || "");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  /** Block Edit fallthrough after Check unmounts mid-press (same finger hits Edit3). */
+  const ignoreEditUntilRef = useRef(0);
+  /** Sync ref — Chinese IME / fast Check tap can read stale React state otherwise. */
+  const editedNameRef = useRef(editedName);
 
   const formatAudioTime = (createdAt: number): string => {
     const locale = i18n.language.startsWith("zh") ? "zh-CN" : "en-US";
@@ -215,25 +219,51 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
   };
 
   const beginEdit = () => {
+    if (Date.now() < ignoreEditUntilRef.current) return;
+    editedNameRef.current = displayName;
     setEditedName(displayName);
     setIsEditing(true);
   };
 
   /**
    * Persist only via Check / keyboard Done — never on blur.
-   * Leading pattern (Voice Memos / Files): explicit confirm; blur must not race
-   * Check onPress (iOS blurs TextInput before sibling onPress, dropping the save).
-   * Use onPressIn so commit lands before focus loss.
+   * onPressIn: commit name before iOS blurs TextInput (drops sibling onPress).
+   * onPress: exit edit only after full press — exiting in onPressIn unmounts Check
+   * under the finger and the same tap falls through to Edit3 (✅ stuck / looks unsaved).
    */
-  const handleSaveEdit = () => {
-    if (editedName.trim()) {
-      onRename(audio.id, editedName.trim());
+  const persistRename = () => {
+    const next = editedNameRef.current.trim();
+    if (next) {
+      // Arm before onRename: parent setState may remount this row (FlatList)
+      // and replace Check with Edit3 under the still-down finger.
+      ignoreEditUntilRef.current = Date.now() + 500;
+      onRename(audio.id, next);
     }
+  };
+
+  const exitEdit = () => {
+    ignoreEditUntilRef.current = Date.now() + 500;
     setIsEditing(false);
   };
 
+  const handleSavePressIn = () => {
+    persistRename();
+  };
+
+  const handleSavePress = () => {
+    persistRename();
+    exitEdit();
+  };
+
+  const handleSaveSubmit = () => {
+    persistRename();
+    exitEdit();
+  };
+
   const handleCancelEdit = () => {
+    editedNameRef.current = audio.name || "";
     setEditedName(audio.name || "");
+    ignoreEditUntilRef.current = Date.now() + 500;
     setIsEditing(false);
   };
 
@@ -267,14 +297,22 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
               <TextInput
                 style={styles.editInput}
                 value={editedName}
-                onChangeText={setEditedName}
+                onChangeText={(text) => {
+                  editedNameRef.current = text;
+                  setEditedName(text);
+                }}
                 autoFocus
                 returnKeyType="done"
                 blurOnSubmit
-                onSubmitEditing={handleSaveEdit}
+                onSubmitEditing={handleSaveSubmit}
+                testID="audio-rename-input"
               />
             ) : (
-              <Text style={styles.audioName} numberOfLines={1}>
+              <Text
+                style={styles.audioName}
+                numberOfLines={1}
+                testID="audio-clip-title"
+              >
                 {displayName}
               </Text>
             )}
@@ -283,18 +321,23 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
               {isEditing ? (
                 <>
                   <TouchableOpacity
-                    onPressIn={handleSaveEdit}
+                    onPressIn={handleSavePressIn}
+                    onPress={handleSavePress}
                     style={styles.actionButton}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     accessibilityRole="button"
                     accessibilityLabel={tCommon("actions.ok")}
+                    testID="audio-rename-confirm"
                   >
                     <Check size={16} color={colors.accent} />
                   </TouchableOpacity>
                   <TouchableOpacity
-                    onPressIn={handleCancelEdit}
+                    onPress={handleCancelEdit}
                     style={styles.actionButton}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     accessibilityRole="button"
                     accessibilityLabel={tCommon("actions.cancel")}
+                    testID="audio-rename-cancel"
                   >
                     <X size={16} color={colors.error} />
                   </TouchableOpacity>
@@ -304,12 +347,16 @@ export const AudioPreview: React.FC<AudioPreviewProps> = ({
                   <TouchableOpacity
                     onPress={beginEdit}
                     style={styles.actionButton}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                    testID="audio-rename-edit"
                   >
                     <Edit3 size={14} color={colors.text.secondary} />
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={handleDelete}
                     style={styles.actionButton}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Trash2 size={14} color={colors.error} />
                   </TouchableOpacity>

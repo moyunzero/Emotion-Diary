@@ -37,15 +37,35 @@ describe('micAudioSessionContract (G-25-3 / G-25-2)', () => {
     );
   });
 
-  it('densifies MoodForm only for content-field focus, not any keyboard (rename jump)', () => {
-    // Rename keyboard must not collapse sections → scroll jumps to top then down
+  it('densifies MoodForm only for content-field focus + keyboard, not rename (jump)', () => {
+    // Rename keyboard: contentFieldFocused false → must not densify
+    // Stuck focus after tab blur: keyboardOpen false → must not stay dense
     expect(entryEditorSource).not.toMatch(
       /denseSections=\{embedded\s*\|\|\s*keyboardOpen\}/,
     );
-    expect(entryEditorSource).toMatch(
+    expect(entryEditorSource).not.toMatch(
       /denseSections=\{embedded\s*\|\|\s*contentFieldFocused\}/,
     );
+    expect(entryEditorSource).toMatch(
+      /denseSections=\{embedded\s*\|\|\s*\(\s*contentFieldFocused\s*&&\s*keyboardOpen\s*\)\}/,
+    );
     expect(entryEditorSource).toMatch(/onContentBlur=\{handleContentBlur\}/);
+  });
+
+  it('clears contentFieldFocused + keyboardHeight on navigation blur (tab compress)', () => {
+    // Tab keep-alive can drop native focus without TextInput onBlur
+    expect(entryEditorSource).toMatch(/useFocusEffect/);
+    expect(entryEditorSource).toMatch(/setContentFieldFocused\(\s*false\s*\)/);
+    expect(entryEditorSource).toMatch(
+      /useFocusEffect\([\s\S]*?setContentFieldFocused\(\s*false\s*\)[\s\S]*?setKeyboardHeight\(\s*0\s*\)/,
+    );
+  });
+
+  it('draft debounce still runs when only audios change (rename persist)', () => {
+    // Audio-only drafts must not early-return before rename can saveDraft
+    expect(entryEditorSource).toMatch(
+      /selectedTriggers\.length\s*===\s*0\s*&&\s*audios\.length\s*===\s*0/,
+    );
   });
 
   it('preserves single clipBinding path (no second RecordingSessionHost / clipHandler)', () => {

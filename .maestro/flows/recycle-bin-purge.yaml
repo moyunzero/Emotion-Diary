@@ -7,14 +7,13 @@ appId: com.moyunzero.emotiondiary
       ENTRY_CONTENT: "Maestro E2E 回收站永久删除测试"
 - tapOn:
     id: recycle-purge-button
-# RN Alert 无 testID；cancel=index 0，destructive confirm=index 1（永久删除 / Delete permanently）
+# RN Alert 无 testID；SAFE copy：dismiss=先不永久删除，confirm=永久删除
 - extendedWaitUntil:
-    visible: "取消"
+    visible: "先不永久删除"
     timeout: 5000
-- tapOn:
-    index: 1
+- tapOn: "永久删除"
 - extendedWaitUntil:
-    notVisible: "取消"
+    notVisible: "先不永久删除"
     timeout: 10000
 - extendedWaitUntil:
     visible:
