@@ -71,7 +71,9 @@ const InsightsComponent: React.FC = () => {
   const [pendingStage, setPendingStage] = useState<GrowthStageId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [gardenRefreshKey, setGardenRefreshKey] = useState(0);
   const userId = useAppStore((state) => state.user?.id ?? null);
+  const syncFromCloud = useAppStore((state) => state.syncFromCloud);
 
   useEffect(() => {
     void loadPendingMilestone(userId).then((pending) => {
@@ -91,11 +93,15 @@ const InsightsComponent: React.FC = () => {
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      // D-12 signed-in/guest branching lands in Task 2
+      if (userId) {
+        await syncFromCloud();
+      } else {
+        setGardenRefreshKey((k) => k + 1);
+      }
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [userId, syncFromCloud]);
 
   const refreshControl = (
     <RefreshControl
@@ -182,7 +188,9 @@ const InsightsComponent: React.FC = () => {
             }}
             refreshControl={refreshControl}
           >
-            <EmptyGarden />
+            <View key={gardenRefreshKey} style={{ flex: 1 }}>
+              <EmptyGarden />
+            </View>
           </ScrollView>
         </View>
       </AppScreenShell>
@@ -211,6 +219,7 @@ const InsightsComponent: React.FC = () => {
             removeClippedSubviews
           >
             <View
+              key={gardenRefreshKey}
               style={[
                 shellStyles.content,
                 { paddingHorizontal: horizontalPadding },
