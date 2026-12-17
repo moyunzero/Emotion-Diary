@@ -103,12 +103,12 @@ describe('mentalMapContract MAP-01 Layout A (29-03-T1)', () => {
     );
   });
 
-  it('metric strip has no pot-status third cell (metrics.pot absent)', () => {
+  it('default ListHeader omits metricStrip (Phase 35 D-03 — supersedes MAP-01 strip cells)', () => {
     const timeline = readRepoFile(
       'features/personTimeline/PersonTimelineScreen.tsx',
     );
-    expect(timeline).toMatch(/metrics\.count/);
-    expect(timeline).toMatch(/metrics\.latest/);
+    expect(timeline).not.toMatch(/styles\.metricStrip/);
+    expect(timeline).not.toMatch(/person-timeline-metrics/);
     expect(timeline).not.toMatch(/metrics\.pot/);
   });
 });

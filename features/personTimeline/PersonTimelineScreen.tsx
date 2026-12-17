@@ -19,7 +19,6 @@ import {
   aggregateForPerson,
   entriesForPerson,
 } from "@/shared/entries/personQueries";
-import { formatRecentActivityLabel } from "@/shared/formatting";
 import type { GardenPresentationId } from "@/shared/garden/growthStage";
 import { buildPersonMentalMap } from "@/shared/garden/personMentalMap";
 import { shouldArmStillWiltProgressFeedback } from "@/shared/garden/stillWiltProgressFeedback";
@@ -72,7 +71,6 @@ export function PersonTimelineScreen() {
   );
 
   const entries = useAppStore((s) => s.entries);
-  const effectiveLocale = useAppStore((s) => s.effectiveLocale);
 
   const { person: personRaw } = useLocalSearchParams<{
     person?: string | string[];
@@ -216,16 +214,6 @@ export function PersonTimelineScreen() {
     priorResolveRateRef.current = nextRate;
   }, [presentationView, aggregate, t]);
 
-  const latestLabel = useMemo(() => {
-    if (!aggregate) return t("metrics.emDash");
-    return formatRecentActivityLabel(
-      aggregate.latestTimestamp,
-      new Date(),
-      effectiveLocale,
-      t("metrics.emDash"),
-    );
-  }, [aggregate, effectiveLocale, t]);
-
   const mentalMap = useMemo(() => {
     if (!presentationView) return null;
     return buildPersonMentalMap({
@@ -335,10 +323,6 @@ export function PersonTimelineScreen() {
             weather: weatherLabel,
           })
         : t("mentalMap.summarySparse", { count: mentalMap.entryCount });
-    const temperatureText =
-      weatherLabel != null
-        ? t("mentalMap.temperature", { label: weatherLabel })
-        : null;
     const showWiltSubtitle = presentationView.presentation === "wilt";
     return (
       <View>
@@ -357,7 +341,7 @@ export function PersonTimelineScreen() {
               displayLabel,
             )}
           >
-            <Icon size={48} color={displayColor} />
+            <Icon size={22} color={displayColor} />
           </View>
           <Text
             style={styles.personName}
@@ -392,28 +376,6 @@ export function PersonTimelineScreen() {
               {tInsights("utils.presentation.wiltSubtitle")}
             </Text>
           ) : null}
-          {temperatureText != null ? (
-            <View
-              style={styles.temperaturePill}
-              testID="person-timeline-temperature"
-            >
-              <Text style={styles.temperaturePillText}>{temperatureText}</Text>
-            </View>
-          ) : null}
-        </View>
-
-        <View style={styles.metricStrip} testID="person-timeline-metrics">
-          <View style={styles.metricCell}>
-            <Text style={styles.metricValue}>{aggregate.entryCount}</Text>
-            <Text style={styles.metricKey}>{t("metrics.count")}</Text>
-          </View>
-          <View style={styles.metricDivider} />
-          <View style={styles.metricCell}>
-            <Text style={styles.metricValue} numberOfLines={1}>
-              {latestLabel}
-            </Text>
-            <Text style={styles.metricKey}>{t("metrics.latest")}</Text>
-          </View>
         </View>
 
         <View
@@ -450,7 +412,6 @@ export function PersonTimelineScreen() {
     insightsColors.wiltDustColor,
     reduceMotion,
     displayName,
-    latestLabel,
     otd,
     handleScrollToDiary,
     styles,

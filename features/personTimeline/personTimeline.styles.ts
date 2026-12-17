@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { type ColorPalette, DESIGN_TOKENS } from "@/constants/colors";
+import { FONT_WEIGHT } from "@/constants/spacing";
 import { createStackScreenHeaderStyle } from "@/styles/stackScreenHeader";
 
 /** Phase 14 UI-SPEC B spacing — multiples of 4 only */
@@ -44,28 +45,28 @@ export function createPersonTimelineStyles(
     hero: {
       alignItems: "center",
       justifyContent: "center",
-      minHeight: Math.max(280, Math.round(height * 0.52)),
+      minHeight: 168,
       paddingTop: S.sm,
-      paddingBottom: S.lg,
+      paddingBottom: DESIGN_TOKENS.spacing.md,
       backgroundColor: PAGE_BG_END,
       marginHorizontal: -DESIGN_TOKENS.spacing.pageX,
       paddingHorizontal: DESIGN_TOKENS.spacing.pageX,
-      marginBottom: S.lg,
+      marginBottom: DESIGN_TOKENS.spacing.md,
     },
     pot: {
-      width: 112,
-      height: 112,
+      width: 56,
+      height: 56,
       borderRadius: DESIGN_TOKENS.borderRadius.full,
       alignItems: "center",
       justifyContent: "center",
       marginBottom: S.sm,
-      borderWidth: 3,
+      borderWidth: 2,
       borderColor: "rgba(255,255,255,0.8)",
     },
     personName: {
-      fontSize: 28,
-      fontWeight: "700",
-      lineHeight: 34,
+      fontSize: 20,
+      fontWeight: FONT_WEIGHT.semibold,
+      lineHeight: 24,
       color: TEXT,
       textAlign: "center",
       marginBottom: S.sm,
@@ -83,9 +84,9 @@ export function createPersonTimelineStyles(
     },
     mentalMapSummary: {
       fontSize: 14,
-      fontWeight: "400",
+      fontWeight: FONT_WEIGHT.semibold,
       lineHeight: 20,
-      color: TEXT_SECONDARY,
+      color: TEXT,
       textAlign: "center",
       marginTop: S.sm,
       maxWidth: 320,
