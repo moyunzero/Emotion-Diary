@@ -20,6 +20,8 @@ import zhProfile from "@/locales/zh-Hans/profile.json";
 import enProfile from "@/locales/en-US/profile.json";
 import zhRecycle from "@/locales/zh-Hans/recycle.json";
 import enRecycle from "@/locales/en-US/recycle.json";
+import zhRecord from "@/locales/zh-Hans/record.json";
+import enRecord from "@/locales/en-US/record.json";
 
 const ZH_BANNED = [
   "解决率",
@@ -126,6 +128,7 @@ const NAMESPACES: Array<{
   { name: "onThisDay", zh: zhOnThisDay, en: enOnThisDay },
   { name: "profile", zh: zhProfile, en: enProfile },
   { name: "recycle", zh: zhRecycle, en: enRecycle },
+  { name: "record", zh: zhRecord, en: enRecord },
 ];
 
 /** EASE-02: key-path bans on revisit title/subtitle only (D-07 leaves dailyReminder alone). */
@@ -163,14 +166,14 @@ describe("trustCopyGuard — banned guilt/scoring phrases", () => {
     expect((EN_BANNED as readonly string[]).includes("you should")).toBe(true);
   });
 
-  it("zh-Hans dashboard/insights/ai/review/retention/personTimeline/onThisDay/profile/recycle have no banned substrings", () => {
+  it("zh-Hans dashboard/insights/ai/review/retention/personTimeline/onThisDay/profile/recycle/record have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, zh }) =>
       findBannedHits(name, zh, ZH_BANNED, false),
     );
     expect(hits).toEqual([]);
   });
 
-  it("en-US dashboard/insights/ai/review/retention/personTimeline/onThisDay/profile/recycle have no banned substrings", () => {
+  it("en-US dashboard/insights/ai/review/retention/personTimeline/onThisDay/profile/recycle/record have no banned substrings", () => {
     const hits = NAMESPACES.flatMap(({ name, en }) =>
       findBannedHits(name, en, EN_BANNED, true),
     );

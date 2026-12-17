@@ -189,31 +189,27 @@ export const AudioRecorder = React.forwardRef<
     audioCoordinator.pause();
   }, []);
 
-  const handleDeleteAudio = useCallback(
-    (audioId: string) => {
-      if (audioId === currentPlayingId) {
-        audioCoordinator.stop();
-      }
-      const updatedAudios = audios.filter((a) => a.id !== audioId);
-      onAudiosChange(updatedAudios);
-    },
-    [audios, currentPlayingId, onAudiosChange],
-  );
+  const handleDeleteAudio = useCallback((audioId: string) => {
+    if (audioId === currentPlayingId) {
+      audioCoordinator.stop();
+    }
+    const updatedAudios = audiosRef.current.filter((a) => a.id !== audioId);
+    onAudiosChangeRef.current(updatedAudios);
+  }, [currentPlayingId]);
 
-  const handleRenameAudio = useCallback(
-    (audioId: string, newName: string) => {
-      const updatedAudios = audios.map((a) =>
-        a.id === audioId ? { ...a, name: newName } : a,
-      );
-      onAudiosChange(updatedAudios);
-    },
-    [audios, onAudiosChange],
-  );
+  const handleRenameAudio = useCallback((audioId: string, newName: string) => {
+    const updatedAudios = audiosRef.current.map((a) =>
+      a.id === audioId ? { ...a, name: newName } : a,
+    );
+    onAudiosChangeRef.current(updatedAudios);
+  }, []);
 
   const isEditLayout = layoutPreset === "edit";
   const showWaveform =
     !isEditLayout || recordingState === "recording";
-  const editListFirst = isEditLayout && audios.length > 0;
+  // Create + edit: once clips exist, list above record chrome so titles stay
+  // above the sticky submit (create used to bury the list under「收好」).
+  const listFirst = audios.length > 0;
 
   const recordDisabled = disabled || hasPermission === false;
 
@@ -236,7 +232,11 @@ export const AudioRecorder = React.forwardRef<
           !showWaveform && styles.buttonContainerTightTop,
         ]}
       >
-        <RecordButton disabled={recordDisabled} compact={isEditLayout} />
+        <RecordButton
+          disabled={recordDisabled}
+          compact={isEditLayout}
+          hasClips={audios.length > 0}
+        />
       </View>
 
       {recordingState === "recording" && (
@@ -267,9 +267,7 @@ export const AudioRecorder = React.forwardRef<
       onRename={handleRenameAudio}
       headerTitle={t("audio.list.headerTitle")}
       headerVariant={isEditLayout ? "minimal" : "default"}
-      listPlacement={
-        editListFirst ? "before-recording" : "after-recording"
-      }
+      listPlacement={listFirst ? "before-recording" : "after-recording"}
     />
   );
 
@@ -277,7 +275,7 @@ export const AudioRecorder = React.forwardRef<
     <View
       style={[styles.container, isEditLayout && styles.containerEdit]}
     >
-      {editListFirst ? (
+      {listFirst ? (
         <>
           {list}
           {recordingSection}

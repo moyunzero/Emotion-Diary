@@ -3,6 +3,7 @@
  * presentation 区分全屏 Tab 页（fullscreen）与 Modal 内嵌（embedded）布局。
  */
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
+import { useFocusEffect } from "@react-navigation/native";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -11,6 +12,7 @@ import {
   Platform,
   ScrollView,
   Text,
+  TouchableOpacity,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -149,6 +151,7 @@ export function EntryEditor(props: EntryEditorProps) {
   }, [audioSessionVisible]);
 
   const editVisible = !isCreate ? (props as EntryEditorEditProps).visible : true;
+  const recordingState = useAppStore((s) => s.recordingState);
 
   useEffect(() => {
     if (isCreate || editVisible) return;
@@ -175,6 +178,18 @@ export function EntryEditor(props: EntryEditorProps) {
       setKeyboardHeight(0);
     };
   }, []);
+
+  // Tab stays mounted: native focus can drop without TextInput onBlur, leaving
+  // contentFieldFocused/keyboardHeight stuck → dense MoodForm "compresses up".
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        Keyboard.dismiss();
+        setContentFieldFocused(false);
+        setKeyboardHeight(0);
+      };
+    }, []),
+  );
 
   const resetForm = () => {
     useAppStore.getState().stopAudio();
@@ -260,7 +275,8 @@ export function EntryEditor(props: EntryEditorProps) {
     if (
       !content.trim() &&
       selectedPeople.length === 0 &&
-      selectedTriggers.length === 0
+      selectedTriggers.length === 0 &&
+      audios.length === 0
     ) {
       return;
     }
@@ -439,6 +455,19 @@ export function EntryEditor(props: EntryEditorProps) {
     setContentFieldFocused(false);
   }, []);
 
+  const dockTitle =
+    recordingState === "recording"
+      ? t("audio.dock.titleRecording")
+      : audios.length > 0
+        ? t("audio.dock.titleClips", { count: audios.length })
+        : t("audio.dock.titleIdle");
+  const dockHint =
+    recordingState === "recording"
+      ? t("audio.dock.privacy")
+      : audios.length === 0
+        ? t("audio.dock.hintIdle")
+        : null;
+
   const formInner = (
     <>
       <MoodForm
@@ -468,7 +497,9 @@ export function EntryEditor(props: EntryEditorProps) {
         onDeleteCustomTrigger={handleDeleteCustomTrigger}
         onSubmit={handleSubmit}
         compactMode
-        denseSections={embedded || contentFieldFocused}
+        // Require keyboardOpen so a stuck contentFieldFocused (tab keep-alive
+        // without TextInput onBlur) cannot leave MoodForm permanently dense.
+        denseSections={embedded || (contentFieldFocused && keyboardOpen)}
         onContentFocus={handleContentFocus}
         onContentBlur={handleContentBlur}
         onMicPress={() => setAudioSessionVisible((v) => !v)}
@@ -483,44 +514,91 @@ export function EntryEditor(props: EntryEditorProps) {
         getTriggerLabel={resolveTriggerLabel}
         peopleSectionTitle={t("sections.people.title")}
         triggersSectionTitle={t("sections.triggers.title")}
-      />
-      {/* Mic reveals session; keep AudioRecorder mounted — hide chrome only (D-04 / G-25-2).
-          G-25-3: do not AND keyboardOpen — rename TextInput needs interactive chrome. */}
-      {audioSessionMounted ? (
-        <View
-          style={[
-            embedded
-              ? embeddedStyles.audioSection
-              : fullscreenStyles.audioSection,
-            !audioSessionVisible
-              ? {
-                  height: 0,
-                  opacity: 0,
-                  overflow: "hidden" as const,
-                  marginTop: 0,
-                  marginBottom: 0,
-                  paddingTop: 0,
-                  paddingBottom: 0,
-                  pointerEvents: "none" as const,
+        audioDock={
+          /* Mic opens M1 dock under content; latch hide≠unmount (D-14..D-16 / G-25-2).
+             G-25-3: do not AND keyboardOpen — rename TextInput needs interactive chrome. */
+          audioSessionMounted ? (
+            <View
+              style={[
+                embedded
+                  ? embeddedStyles.audioSection
+                  : fullscreenStyles.audioSection,
+                !audioSessionVisible
+                  ? {
+                      height: 0,
+                      opacity: 0,
+                      overflow: "hidden" as const,
+                      marginTop: 0,
+                      marginBottom: 0,
+                      paddingTop: 0,
+                      paddingBottom: 0,
+                      pointerEvents: "none" as const,
+                    }
+                  : null,
+              ]}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  minHeight: 44,
+                  marginBottom: DESIGN_TOKENS.spacing.sm,
+                }}
+              >
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: DESIGN_TOKENS.fontSize.base,
+                    fontWeight: "600",
+                    color: colors.text.primary,
+                    paddingRight: DESIGN_TOKENS.spacing.sm,
+                  }}
+                  numberOfLines={1}
+                >
+                  {dockTitle}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setAudioSessionVisible(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("audio.dock.dismiss")}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  testID="audio-dock-dismiss"
+                >
+                  <Text
+                    style={{
+                      fontSize: DESIGN_TOKENS.fontSize.base,
+                      fontWeight: "600",
+                      color: colors.text.secondary,
+                    }}
+                  >
+                    {t("audio.dock.dismiss")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              {dockHint ? (
+                <Text
+                  style={{
+                    fontSize: DESIGN_TOKENS.fontSize.sm,
+                    color: colors.text.secondary,
+                    marginBottom: DESIGN_TOKENS.spacing.sm,
+                  }}
+                >
+                  {dockHint}
+                </Text>
+              ) : null}
+              <AudioRecorder
+                audios={audios}
+                onAudiosChange={setAudios}
+                layoutPreset={embedded ? "edit" : "create"}
+                clipBinding={
+                  isCreate ? "tab-focus" : { active: editVisible }
                 }
-              : null,
-          ]}
-        >
-          {embedded ? (
-            <Text style={embeddedStyles.audioSectionTitle}>
-              {t("sections.audio.title")}
-            </Text>
-          ) : null}
-          <AudioRecorder
-            audios={audios}
-            onAudiosChange={setAudios}
-            layoutPreset={embedded ? "edit" : "create"}
-            clipBinding={
-              isCreate ? "tab-focus" : { active: editVisible }
-            }
-          />
-        </View>
-      ) : null}
+              />
+            </View>
+          ) : null
+        }
+      />
     </>
   );
 
@@ -619,6 +697,7 @@ export function EntryEditor(props: EntryEditorProps) {
       onClose={props.onClose}
       backAccessibilityHint={t("screen.backHint")}
       keyboardHeight={keyboardHeight}
+      audioClipCount={audios.length}
     />
   );
 }
@@ -632,6 +711,7 @@ function EntryEditorFullscreen({
   onClose,
   backAccessibilityHint,
   keyboardHeight,
+  audioClipCount,
 }: {
   scrollViewRef: React.RefObject<ScrollView | null>;
   fullscreenStyles: ReturnType<typeof createRecordStyles>;
@@ -641,12 +721,16 @@ function EntryEditorFullscreen({
   onClose: () => void;
   backAccessibilityHint: string;
   keyboardHeight: number;
+  audioClipCount: number;
 }) {
   const tabBarHeight = useBottomTabBarHeight();
   const keyboardOpen = keyboardHeight > 0;
+  // Extra pad when clips exist so rename chrome can scroll clear of sticky submit.
+  const clipPad =
+    audioClipCount > 0 ? DESIGN_TOKENS.spacing.xxxl * 2 : 0;
   const scrollPad = keyboardOpen
-    ? DESIGN_TOKENS.spacing.xl
-    : DESIGN_TOKENS.spacing.xxxl * 3 + tabBarHeight;
+    ? DESIGN_TOKENS.spacing.xl + clipPad
+    : DESIGN_TOKENS.spacing.xxxl * 3 + tabBarHeight + clipPad;
 
   return (
     <AppScreenShell

@@ -94,6 +94,17 @@
     "accessibilityHint": "点击选择{{label}}作为沟通期限"
   },
   "audio": {
+    "dock": {
+      "titleIdle": "说一段给你自己听",
+      "dismiss": "收起录音",
+      "hintIdle": "松手结束 · 可再说一段",
+      "titleRecording": "正在听你说…",
+      "privacy": "不会发给任何人",
+      "titleClips": "已收下 {{count}} 段",
+      "holdIdle": "按住说话",
+      "holdRecording": "松手结束",
+      "holdClips": "再录一段"
+    },
     "recordButton": {
       "disabled": "录音不可用",
       "holdToTalk": "按住说话",

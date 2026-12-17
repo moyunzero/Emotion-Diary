@@ -94,6 +94,17 @@
     "accessibilityHint": "Select {{label}} as your talk-by time"
   },
   "audio": {
+    "dock": {
+      "titleIdle": "A note just for you",
+      "dismiss": "Hide recording",
+      "hintIdle": "Release to end · record another if you want",
+      "titleRecording": "Listening…",
+      "privacy": "Stays on this device",
+      "titleClips": "Kept {{count}} clip(s)",
+      "holdIdle": "Hold to talk",
+      "holdRecording": "Release to end",
+      "holdClips": "Record another"
+    },
     "recordButton": {
       "disabled": "Mic unavailable",
       "holdToTalk": "Hold to talk",
