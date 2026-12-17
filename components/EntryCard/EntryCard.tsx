@@ -36,8 +36,8 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { captureRef } from "react-native-view-shot";
+import { ClipSafeSwipeRow } from "./ClipSafeSwipeRow";
 import { MOOD_CONFIG } from "../../constants";
 import { useHapticFeedback } from "../../hooks/useHapticFeedback";
 import { useAppStore } from "../../store/useAppStore";
@@ -481,7 +481,13 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
   if (isBurned) {
     return (
       <View style={styles.wrapper} testID="mood-entry-card">
-        <View style={[styles.container, styles.burnedContainer]}>
+        <View style={[styles.container, styles.burnedContainer]} collapsable={false}>
+          <View
+            pointerEvents="none"
+            accessible={false}
+            importantForAccessibility="no"
+            style={[styles.containerChrome, styles.burnedChrome]}
+          />
           <TouchableOpacity
             onPress={() => {
               ensureLayoutAnimationEnabled();
@@ -581,9 +587,20 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
         testID="mood-entry-card"
         onLayout={(e) => setLayout(e.nativeEvent.layout)}
       >
-        <Animated.View
+        <View
           style={[styles.container, isResolved && styles.resolvedContainer]}
+          collapsable={false}
         >
+          {/* Childless chrome — radius lives here so content never sits under rounded clipPath (G-35-1) */}
+          <View
+            pointerEvents="none"
+            accessible={false}
+            importantForAccessibility="no"
+            style={[
+              styles.containerChrome,
+              isResolved && styles.resolvedContainer,
+            ]}
+          />
           {/* Left weather strip — breath while playing; Reduce Motion thickens (D-04 / D-06) */}
           <Animated.View
             pointerEvents="none"
@@ -698,32 +715,27 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
               </TouchableOpacity>
             );
 
-            // D-41 ACTIVE-only swipe; D-42 strip stays outside swipe child
+            // D-41 ACTIVE-only swipe; D-42 strip stays outside swipe child.
+            // G-35-1: do NOT use RNGH ReanimatedSwipeable (hardcoded overflow:hidden).
             return isActive ? (
-              <ReanimatedSwipeable
-                friction={2}
-                rightThreshold={40}
-                overshootFriction={8}
-                dragOffsetFromRightEdge={24}
-                // Override RNGH default overflow:hidden — wins via [styles.container, containerStyle] (G-35-1)
-                containerStyle={{ overflow: "visible" }}
-                renderRightActions={(_progress, _translation, methods) => (
+              <ClipSafeSwipeRow
+                renderRightActions={(close) => (
                   <EntryCardSwipeActions
                     styles={styles}
                     isPreparing={isPreparing}
                     onResolvePress={() => {
-                      methods.close();
+                      close();
                       handleResolvePress();
                     }}
                     onBurnPress={() => {
-                      methods.close();
+                      close();
                       handleBurnPress();
                     }}
                   />
                 )}
               >
                 {cardBody}
-              </ReanimatedSwipeable>
+              </ClipSafeSwipeRow>
             ) : (
               cardBody
             );
@@ -755,7 +767,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
             onBurnPress={handleBurnPress}
             onDelete={handleDelete}
           />
-        </Animated.View>
+        </View>
 
         <ResolveCeremonyHost
           visible={resolvePhase === "ceremony"}

@@ -25,11 +25,6 @@ import { shouldArmStillWiltProgressFeedback } from "@/shared/garden/stillWiltPro
 import { useAppStore } from "@/store/useAppStore";
 import type { MoodEntry } from "@/types";
 import {
-  FlashList,
-  type FlashListRef,
-  type ListRenderItem,
-} from "@shopify/flash-list";
-import {
   useFocusEffect,
   useLocalSearchParams,
   useRouter,
@@ -38,6 +33,9 @@ import { Sprout } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  FlatList,
+  type FlatList as FlatListType,
+  type ListRenderItem,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   Text,
@@ -82,8 +80,8 @@ export function PersonTimelineScreen() {
     useState<GardenPresentationId | null>(null);
   const [showingRevive, setShowingRevive] = useState(false);
   const reviveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /** FlashList ref — scent CTA scrolls; 29-04 reuses for editor restore. */
-  const listRef = useRef<FlashListRef<MoodEntry>>(null);
+  /** List ref — scent CTA scrolls; 29-04 reuses for editor restore. G-35-1: FlatList host. */
+  const listRef = useRef<FlatListType<MoodEntry>>(null);
   /** Y of「时光轨迹」block inside ListHeader — scrollToDiary target. */
   const diarySectionOffsetRef = useRef(0);
   /** D-10: stashed list contentOffset.y (onScroll). */
@@ -486,7 +484,7 @@ export function PersonTimelineScreen() {
     <AppScreenShell {...shellProps}>
       <View style={styles.screenContent}>
         <View style={styles.listWrap}>
-          <FlashList
+          <FlatList
             ref={listRef}
             data={timeline}
             keyExtractor={keyExtractor}
@@ -496,6 +494,8 @@ export function PersonTimelineScreen() {
             showsVerticalScrollIndicator={false}
             onScroll={handleListScroll}
             scrollEventThrottle={16}
+            // G-35-1: FlatList host — avoid FlashList absolute recycle mid-scroll vanish
+            removeClippedSubviews={false}
           />
         </View>
       </View>

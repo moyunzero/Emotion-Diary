@@ -65,10 +65,10 @@ describe('personTimelineFeedbackContract A (recycle mastery Toast)', () => {
     const timeline = src();
     const emptyIdx = timeline.indexOf('person-timeline-empty');
     expect(emptyIdx).toBeGreaterThan(-1);
-    // Between empty marker and the populated FlashList return, Toast must still host recycleToast
+    // Between empty marker and the populated FlatList return, Toast must still host recycleToast
     const afterEmpty = timeline.slice(emptyIdx);
-    const flashIdx = afterEmpty.indexOf('FlashList');
-    const emptyRegion = flashIdx === -1 ? afterEmpty : afterEmpty.slice(0, flashIdx);
+    const listIdx = afterEmpty.indexOf('FlatList');
+    const emptyRegion = listIdx === -1 ? afterEmpty : afterEmpty.slice(0, listIdx);
     expect(emptyRegion).toMatch(/recycleToast\s*\?/);
   });
 

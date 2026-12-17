@@ -1,7 +1,6 @@
 import { formatLocaleDate } from "@/shared/formatting";
 import {
   filterDashboardEntries,
-  getDashboardEntryItemType,
   type DashboardFilterType,
 } from "@/shared/entries/dashboardFilter";
 import {
@@ -14,7 +13,6 @@ import {
 } from "@/shared/weather/weatherNarrative";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { FlashList, FlashListRef, ListRenderItem } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { CloudSun, Flame, Leaf, Sprout } from "lucide-react-native";
 import React, {
@@ -26,10 +24,13 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  FlatList,
   Pressable,
   Text,
   View,
   useWindowDimensions,
+  type FlatList as FlatListType,
+  type ListRenderItem,
 } from "react-native";
 import { useShallow } from "zustand/shallow";
 import {
@@ -92,7 +93,8 @@ const Dashboard: React.FC = () => {
     }))
   );
   const [filter, setFilter] = useState<DashboardFilter>("all");
-  const listRef = useRef<FlashListRef<DashboardDayItem>>(null);
+  // G-35-1: FlatList host — FlashList 2 absolute recycle still vanished mid-scroll
+  const listRef = useRef<FlatListType<DashboardDayItem>>(null);
   /** Soft-delete success toast — lives on Dashboard so it survives EntryCard unmount (D-12). */
   const [recycleToast, setRecycleToast] = useState<{
     message: string;
@@ -164,11 +166,6 @@ const Dashboard: React.FC = () => {
     () => buildDashboardDaySections(filteredEntries, new Date(), effectiveLocale),
     [filteredEntries, effectiveLocale],
   );
-
-  const getItemType = useCallback((item: DashboardDayItem) => {
-    if (item.type === "dayHeader") return "dayHeader";
-    return getDashboardEntryItemType(item.entry);
-  }, []);
 
   const segmentItems = useMemo(
     () =>
@@ -345,7 +342,7 @@ const Dashboard: React.FC = () => {
         <WeatherStation />
       </View>
 
-      {/* Sticky secondary chrome (D-02) — outside FlashList, under the calm layer */}
+      {/* Sticky secondary chrome (D-02) — outside list, under the calm layer */}
       <View style={styles.listHeader}>
         <AppSegmentedControl
           segments={segmentItems}
@@ -356,11 +353,10 @@ const Dashboard: React.FC = () => {
         />
       </View>
 
-      {/* List — omit ListHeader when banner hidden; MVCP off; no key=filter remount */}
-      <FlashList
+      {/* List — FlatList host (G-35-1); omit ListHeader when banner hidden; no key=filter remount */}
+      <FlatList
         ref={listRef}
         style={styles.flashList}
-        maintainVisibleContentPosition={{ disabled: true }}
         contentContainerStyle={[
           styles.flashListContent,
           {
@@ -373,7 +369,6 @@ const Dashboard: React.FC = () => {
         data={listItems}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        getItemType={getItemType}
         ListHeaderComponent={
           showRevisitBanner ? (
             <RevisitBanner
@@ -411,6 +406,7 @@ const Dashboard: React.FC = () => {
           </View>
         }
         showsVerticalScrollIndicator={false}
+        removeClippedSubviews={false}
       />
       {recycleToast ? (
         <Toast

@@ -1,9 +1,10 @@
 /**
  * Wave 0 RED — FLOW-07 / D-01..D-06 Dashboard calm identity.
- * Slice AppScreenShell JSX → FlashList JSX (not whole-file indexOf: WeatherStation
+ * Slice AppScreenShell JSX → FlatList JSX (not whole-file indexOf: WeatherStation
  * is declared in renderListHeader above the return, so file order looks calm while
  * the sticky filter still sits above the weather).
  * GREEN in 34-02. Filter change scrolls to top (no key=filter remount jump).
+ * G-35-1: list host is FlatList (FlashList absolute recycle mid-scroll vanish).
  */
 
 import fs from 'fs';
@@ -15,19 +16,18 @@ const dash = fs.readFileSync(
 );
 
 /**
- * JSX open → JSX open. Bare `indexOf('FlashList')` hits the import.
- * `useRef<FlashListRef>` also contains `<FlashList` and sits above the return,
- * so the list anchor must be the `<FlashList` that follows `<AppScreenShell`.
+ * JSX open → JSX open. Bare `indexOf('FlatList')` can hit the type import;
+ * the list anchor must be the `<FlatList` that follows `<AppScreenShell`.
  */
 function calmSlice(source: string): string {
   const shell = source.indexOf('<AppScreenShell');
-  const list = shell < 0 ? -1 : source.indexOf('<FlashList', shell);
+  const list = shell < 0 ? -1 : source.indexOf('<FlatList', shell);
   if (shell < 0 || list < shell) return '';
   return source.slice(shell, list);
 }
 
 describe('psychLayoutContract — FLOW-07 / D-01..D-06', () => {
-  it('places WeatherStation before dashboard-filter in the AppScreenShell→FlashList slice', () => {
+  it('places WeatherStation before dashboard-filter in the AppScreenShell→FlatList slice', () => {
     const slice = calmSlice(dash);
     const weatherIdx = slice.indexOf('<WeatherStation');
     const filterIdx = slice.indexOf('testID="dashboard-filter"');
@@ -56,21 +56,21 @@ describe('psychLayoutContract — FLOW-07 / D-01..D-06', () => {
     expect(sharePreReturnHeader).toBe(false);
   });
 
-  it('omits FlashList ListHeader when revisit banner is hidden (empty CompatView gap)', () => {
+  it('omits FlatList ListHeader when revisit banner is hidden (empty CompatView gap)', () => {
     expect(dash).toMatch(/useRevisitBannerVisibility\(entries\)/);
     expect(dash).toMatch(
       /ListHeaderComponent=\{\s*showRevisitBanner\s*\?\s*\([\s\S]*?<RevisitBanner[\s\S]*?\)\s*:\s*null\s*\}/,
     );
   });
 
-  it('disables FlashList maintainVisibleContentPosition (top blank after calm split)', () => {
-    expect(dash).toMatch(
-      /maintainVisibleContentPosition=\{\{\s*disabled:\s*true\s*\}\}/,
-    );
+  it('uses FlatList host with removeClippedSubviews off (G-35-1)', () => {
+    expect(dash).toMatch(/<FlatList/);
+    expect(dash).not.toMatch(/from\s+["']@shopify\/flash-list["']/);
+    expect(dash).toMatch(/removeClippedSubviews=\{false\}/);
   });
 
   it('resets list to top on filter change without key={filter} remount', () => {
-    expect(dash).not.toMatch(/<FlashList[^>]*key=\{filter\}/);
+    expect(dash).not.toMatch(/<FlatList[^>]*key=\{filter\}/);
     expect(dash).toMatch(
       /scrollToOffset\(\{\s*offset:\s*0\s*,\s*animated:\s*false\s*\}\)/,
     );

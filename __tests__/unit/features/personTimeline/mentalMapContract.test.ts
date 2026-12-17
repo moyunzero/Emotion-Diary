@@ -84,12 +84,13 @@ describe('mentalMapContract MAP-01 Layout A (29-03-T1)', () => {
     expect(styles).not.toMatch(/height:\s*112/);
   });
 
-  it('FlashListRef + listRef + scrollToDiary CTA wired to scrollToOffset (D-02)', () => {
+  it('FlatList listRef + scrollToDiary CTA wired to scrollToOffset (D-02 / G-35-1)', () => {
     const timeline = readRepoFile(
       'features/personTimeline/PersonTimelineScreen.tsx',
     );
-    expect(timeline).toMatch(/FlashListRef/);
-    expect(timeline).toMatch(/listRef\s*=\s*useRef<\s*FlashListRef/);
+    expect(timeline).toMatch(/<FlatList/);
+    expect(timeline).not.toMatch(/from\s+["']@shopify\/flash-list["']/);
+    expect(timeline).toMatch(/listRef\s*=\s*useRef<\s*FlatListType/);
     expect(timeline).toMatch(/ref=\{listRef\}/);
     expect(timeline).toMatch(/mentalMap\.scrollToDiary/);
     expect(timeline).toMatch(/handleScrollToDiary/);

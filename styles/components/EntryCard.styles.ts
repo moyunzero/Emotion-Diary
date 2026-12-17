@@ -13,13 +13,26 @@ export function createEntryCardStyles(
       marginHorizontal: DESIGN_TOKENS.spacing.lg,
       marginVertical: DESIGN_TOKENS.spacing.sm, // 8 — 4px scale (UI-REVIEW Top1)
     },
-    container: {
+    /**
+     * Card chrome (fill + radius + hairline) — no children.
+     * FlashList 2 absolute recycle + overflow:hidden + borderRadius leaves a stale
+     * clipPath mid-scroll (G-35-1). Keep radius on a childless layer only.
+     */
+    containerChrome: {
+      ...StyleSheet.absoluteFillObject,
       backgroundColor: colors.background.primary,
-      borderRadius: DESIGN_TOKENS.borderRadius.xl,
-      padding: DESIGN_TOKENS.spacing.lg,
+      // Left square + right rounded — weather strip can run full-height flush (design B)
+      borderTopLeftRadius: 0,
+      borderBottomLeftRadius: 0,
+      borderTopRightRadius: DESIGN_TOKENS.borderRadius.xl,
+      borderBottomRightRadius: DESIGN_TOKENS.borderRadius.xl,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.hairline,
-      // Omit rounded parent clip — FlashList 2 absolute recycle + clipPath goes stale mid-scroll (G-35-1)
+    },
+    container: {
+      // Radius + clip live on containerChrome only (G-35-1)
+      padding: DESIGN_TOKENS.spacing.lg,
+      overflow: 'visible',
       position: 'relative',
     },
     /** Left weather mood strip (ECHO-02 / D-04) — fill set inline from colors.weather.*.icon */
@@ -29,9 +42,6 @@ export function createEntryCardStyles(
       top: 0,
       bottom: 0,
       width: 3,
-      // Left-corner radii match card xl so strip does not square past corners without parent clip (G-35-1)
-      borderTopLeftRadius: DESIGN_TOKENS.borderRadius.xl,
-      borderBottomLeftRadius: DESIGN_TOKENS.borderRadius.xl,
     },
     /** Reduce Motion playing highlight — static thicker strip (D-06) */
     weatherStripHighlight: {
@@ -49,12 +59,15 @@ export function createEntryCardStyles(
       opacity: 0.5,
     },
     burnedContainer: {
+      // Dashed ash chrome applied on containerChrome sibling (G-35-1)
+      opacity: 0.88,
+      ...DESIGN_TOKENS.shadow.none,
+    },
+    burnedChrome: {
       backgroundColor: colors.background.secondary,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border.light,
       borderStyle: 'dashed',
-      opacity: 0.88,
-      ...DESIGN_TOKENS.shadow.none,
     },
     ashIconBadge: {
       backgroundColor: colors.gray[200],
