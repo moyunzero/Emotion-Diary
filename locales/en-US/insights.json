@@ -31,7 +31,7 @@
     "title": "This week's mood weather"
   },
   "care": {
-    "weekCount": "Cared for yourself {{n}} times this week"
+    "weekCount": "Wrote {{n}} notes with these relationships this week"
   },
   "more": {
     "toRevisit": "More to revisit"
