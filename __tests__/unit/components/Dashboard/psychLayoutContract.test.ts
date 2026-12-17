@@ -3,7 +3,7 @@
  * Slice AppScreenShell JSX → FlashList JSX (not whole-file indexOf: WeatherStation
  * is declared in renderListHeader above the return, so file order looks calm while
  * the sticky filter still sits above the weather).
- * GREEN in 34-02. key={filter} remount is a HEAD guard.
+ * GREEN in 34-02. Filter change scrolls to top (no key=filter remount jump).
  */
 
 import fs from 'fs';
@@ -56,7 +56,23 @@ describe('psychLayoutContract — FLOW-07 / D-01..D-06', () => {
     expect(sharePreReturnHeader).toBe(false);
   });
 
-  it('keeps FlashList key={filter} remount', () => {
-    expect(dash).toMatch(/<FlashList[\s\S]*?key=\{filter\}/);
+  it('omits FlashList ListHeader when revisit banner is hidden (empty CompatView gap)', () => {
+    expect(dash).toMatch(/useRevisitBannerVisibility\(entries\)/);
+    expect(dash).toMatch(
+      /ListHeaderComponent=\{\s*showRevisitBanner\s*\?\s*\([\s\S]*?<RevisitBanner[\s\S]*?\)\s*:\s*null\s*\}/,
+    );
+  });
+
+  it('disables FlashList maintainVisibleContentPosition (top blank after calm split)', () => {
+    expect(dash).toMatch(
+      /maintainVisibleContentPosition=\{\{\s*disabled:\s*true\s*\}\}/,
+    );
+  });
+
+  it('resets list to top on filter change without key={filter} remount', () => {
+    expect(dash).not.toMatch(/<FlashList[^>]*key=\{filter\}/);
+    expect(dash).toMatch(
+      /scrollToOffset\(\{\s*offset:\s*0\s*,\s*animated:\s*false\s*\}\)/,
+    );
   });
 });

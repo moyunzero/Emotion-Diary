@@ -28,19 +28,23 @@ function endOfLocalDayMs(now: Date = new Date()): number {
   return d.getTime();
 }
 
+type RevisitEntries = readonly import("@/types").MoodEntry[];
+
 type RevisitBannerProps = {
-  entries: readonly import("@/types").MoodEntry[];
+  entries: RevisitEntries;
+  /** When set (Dashboard), dismiss flips parent `show` so FlashList drops ListHeader. */
+  onDismiss?: () => void;
 };
 
-export function RevisitBanner({ entries }: RevisitBannerProps) {
-  const router = useRouter();
-  const { t } = useTranslation("retention");
-  const { width, height } = useWindowDimensions();
-  const { colors } = useThemeStyles();
-  const styles = useMemo(
-    () => createRevisitBannerStyles(width, height, colors),
-    [width, height, colors],
-  );
+/**
+ * Dashboard must omit FlashList `ListHeaderComponent` when `show` is false.
+ * Passing `<RevisitBanner />` that returns null still wraps CompatView in
+ * FlashList 2 and can leave a ~WeatherStation-tall blank under the filter.
+ */
+export function useRevisitBannerVisibility(entries: RevisitEntries): {
+  show: boolean;
+  dismiss: () => void;
+} {
   const [dismissedUntil, setDismissedUntil] = useState<number | null>(null);
 
   useEffect(() => {
@@ -52,10 +56,28 @@ export function RevisitBanner({ entries }: RevisitBannerProps) {
   }, []);
 
   const nowMs = getRetentionNow().getTime();
-
-  const { show } = useMemo(
-    () => shouldShowRevisitBanner(entries, dismissedUntil, nowMs),
+  const show = useMemo(
+    () => shouldShowRevisitBanner(entries, dismissedUntil, nowMs).show,
     [entries, dismissedUntil, nowMs],
+  );
+
+  const dismiss = useCallback(() => {
+    const until = endOfLocalDayMs(getRetentionNow());
+    setDismissedUntil(until);
+    AsyncStorage.setItem(DISMISS_KEY, String(until)).catch(() => {});
+  }, []);
+
+  return { show, dismiss };
+}
+
+export function RevisitBanner({ entries, onDismiss }: RevisitBannerProps) {
+  const router = useRouter();
+  const { t } = useTranslation("retention");
+  const { width, height } = useWindowDimensions();
+  const { colors } = useThemeStyles();
+  const styles = useMemo(
+    () => createRevisitBannerStyles(width, height, colors),
+    [width, height, colors],
   );
 
   const presentationId = useMemo(
@@ -63,13 +85,9 @@ export function RevisitBanner({ entries }: RevisitBannerProps) {
     [entries],
   );
 
-  const handleDismiss = useCallback(async () => {
-    const until = endOfLocalDayMs(getRetentionNow());
-    setDismissedUntil(until);
-    await AsyncStorage.setItem(DISMISS_KEY, String(until));
-  }, []);
-
-  if (!show) return null;
+  const handleDismiss = useCallback(() => {
+    onDismiss?.();
+  }, [onDismiss]);
 
   const title = t(`revisitBanner.title.${presentationId}`);
 

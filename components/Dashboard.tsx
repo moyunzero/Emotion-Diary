@@ -49,7 +49,10 @@ import { AppSegmentedControl } from "./ui/AppSegmentedControl";
 import { AppScreenShell } from "./AppScreenShell";
 import Avatar from "./Avatar";
 import EntryCard from "./EntryCard";
-import { RevisitBanner } from "./retention/RevisitBanner";
+import {
+  RevisitBanner,
+  useRevisitBannerVisibility,
+} from "./retention/RevisitBanner";
 import { Toast } from "./Toast";
 import WeatherStation from "./WeatherStation";
 
@@ -136,13 +139,16 @@ const Dashboard: React.FC = () => {
   }, []);
 
   // 保存过滤偏好（键 dashboard_filter 不变 · D-21）
-  // 换分段 = 换视图：FlashList key={filter} 重挂，自然从顶开始，避免回收窗口错位空白
+  // 换分段回顶：scrollToOffset，不 key=filter 重挂（重挂首帧测高会把卡片明显上拽）
   const handleFilterChange = useCallback(
     (newFilter: DashboardFilter) => {
       if (newFilter === filter) return;
       setFilter(newFilter);
       AsyncStorage.setItem("dashboard_filter", newFilter).catch((err) => {
         console.error("保存过滤偏好失败:", err);
+      });
+      requestAnimationFrame(() => {
+        listRef.current?.scrollToOffset({ offset: 0, animated: false });
       });
     },
     [filter],
@@ -203,6 +209,8 @@ const Dashboard: React.FC = () => {
     [t, filter],
   );
   const EmptyFilterIcon = EMPTY_FILTER_ICONS[filter];
+  const { show: showRevisitBanner, dismiss: dismissRevisitBanner } =
+    useRevisitBannerVisibility(entries);
 
   // 焚烧处理函数已在 EntryCard 内部处理，这里无需操作
   const handleBurn = useCallback((_id: string) => {
@@ -348,10 +356,11 @@ const Dashboard: React.FC = () => {
         />
       </View>
 
-      {/* List — RevisitBanner scrolls under the sticky filter; key=filter remounts */}
+      {/* List — omit ListHeader when banner hidden; MVCP off; no key=filter remount */}
       <FlashList
-        key={filter}
         ref={listRef}
+        style={styles.flashList}
+        maintainVisibleContentPosition={{ disabled: true }}
         contentContainerStyle={[
           styles.flashListContent,
           {
@@ -365,7 +374,14 @@ const Dashboard: React.FC = () => {
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         getItemType={getItemType}
-        ListHeaderComponent={<RevisitBanner entries={entries} />}
+        ListHeaderComponent={
+          showRevisitBanner ? (
+            <RevisitBanner
+              entries={entries}
+              onDismiss={dismissRevisitBanner}
+            />
+          ) : null
+        }
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <View

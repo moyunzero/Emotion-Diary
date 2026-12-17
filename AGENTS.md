@@ -95,6 +95,7 @@ types.ts       领域模型（MoodEntry 等）
 - `store/useAppStore.ts` 同步与初始化
 - `shared/audio/recordingCoordinator.ts` · `services/audioSync.ts`
 - `utils/aiService.ts` · `lib/supabase.ts`
+- `components/Dashboard.tsx` · `EntryCard` FlashList 宿主（勿 `key={filter}` 重挂 / 勿 Fragment 根单元格；见 CONCERNS）
 
 ---
 

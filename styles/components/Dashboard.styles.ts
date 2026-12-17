@@ -80,6 +80,9 @@ export function createDashboardStyles(
       width: '100%',
     },
 
+    flashList: {
+      flex: 1,
+    },
     flashListContent: {
       paddingHorizontal: m.padding.horizontal,
       paddingBottom: DESIGN_TOKENS.spacing.xxl,

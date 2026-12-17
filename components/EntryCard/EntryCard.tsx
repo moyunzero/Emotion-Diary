@@ -570,8 +570,10 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
     );
   }
 
+  // FlashList v2 needs a single host view per cell — Fragment siblings (modals)
+  // can inflate firstItemOffset / leave a tall blank under the sticky filter.
   return (
-    <>
+    <View collapsable={false}>
       <View
         style={[styles.wrapper, { position: "relative" }]}
         ref={viewRef}
@@ -784,7 +786,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
           setIsExpanded(false);
         }}
       />
-    </>
+    </View>
   );
 };
 
