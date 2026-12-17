@@ -24,7 +24,7 @@
     "accessibilityHint": "点击输入自定义的沟通期限"
   },
   "advanced": {
-    "foldLabel": "补充",
+    "foldLabel": "补充 · 因为什么",
     "expandA11y": "展开补充项",
     "collapseA11y": "收起补充项"
   },

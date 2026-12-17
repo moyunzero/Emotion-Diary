@@ -27,17 +27,19 @@ function styleBlock(source: string, key: string): string {
 
 describe('fold hoist', () => {
   it('keeps people + deadline outside triggers-only showAdvanced (D-08 / D-09)', () => {
+    // Scan after contentRow so interface prop names (onPeopleToggle etc.) do not win indexOf
     const contentRowAt = mood.indexOf('styles.contentRow');
-    const showAdvancedAt = mood.indexOf('{showAdvanced ? (');
-    const peopleAt = mood.indexOf('onPeopleToggle');
-    const deadlineAt = mood.indexOf('sections.deadline.title');
-    const triggersAt = mood.indexOf('onTriggersToggle');
-
     expect(contentRowAt).toBeGreaterThan(-1);
-    expect(showAdvancedAt).toBeGreaterThan(contentRowAt);
-    expect(peopleAt).toBeGreaterThan(contentRowAt);
-    expect(deadlineAt).toBeGreaterThan(contentRowAt);
-    expect(triggersAt).toBeGreaterThan(contentRowAt);
+    const afterContent = mood.slice(contentRowAt);
+    const showAdvancedAt = afterContent.indexOf('{showAdvanced ? (');
+    const peopleAt = afterContent.indexOf('sections.people.title');
+    const deadlineAt = afterContent.indexOf('sections.deadline.title');
+    const triggersAt = afterContent.indexOf('sections.triggers.title');
+
+    expect(showAdvancedAt).toBeGreaterThan(-1);
+    expect(peopleAt).toBeGreaterThan(-1);
+    expect(deadlineAt).toBeGreaterThan(-1);
+    expect(triggersAt).toBeGreaterThan(-1);
 
     // People + deadline hoist above the fold gate; triggers stay inside
     expect(peopleAt).toBeLessThan(showAdvancedAt);
@@ -47,17 +49,19 @@ describe('fold hoist', () => {
 
   it('orders people before deadline after contentRow (D-08)', () => {
     const contentRowAt = mood.indexOf('styles.contentRow');
-    const peopleAt = mood.indexOf('onPeopleToggle');
-    const deadlineAt = mood.indexOf('sections.deadline.title');
-    expect(peopleAt).toBeGreaterThan(contentRowAt);
-    expect(deadlineAt).toBeGreaterThan(contentRowAt);
+    expect(contentRowAt).toBeGreaterThan(-1);
+    const afterContent = mood.slice(contentRowAt);
+    const peopleAt = afterContent.indexOf('sections.people.title');
+    const deadlineAt = afterContent.indexOf('sections.deadline.title');
+    expect(peopleAt).toBeGreaterThan(-1);
+    expect(deadlineAt).toBeGreaterThan(-1);
     expect(peopleAt).toBeLessThan(deadlineAt);
   });
 
   it('renders audioDock after contentRow when the prop is provided (D-14 slot)', () => {
     expect(mood).toMatch(/audioDock/);
     const contentRowAt = mood.indexOf('styles.contentRow');
-    const audioDockAt = mood.indexOf('audioDock');
+    const audioDockAt = mood.indexOf('audioDock', contentRowAt);
     expect(audioDockAt).toBeGreaterThan(contentRowAt);
   });
 
