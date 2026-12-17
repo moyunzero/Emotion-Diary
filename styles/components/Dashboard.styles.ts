@@ -19,7 +19,7 @@ export function createDashboardStyles(
       alignItems: 'center',
       paddingHorizontal: m.padding.horizontal,
       paddingTop: DESIGN_TOKENS.spacing.sm,
-      paddingBottom: DESIGN_TOKENS.spacing.xxl,
+      paddingBottom: DESIGN_TOKENS.spacing.lg,
     },
     title: {
       fontSize: m.fontSize.title,
@@ -61,7 +61,6 @@ export function createDashboardStyles(
       fontWeight: 'bold',
     },
     weatherSection: {
-      marginTop: DESIGN_TOKENS.spacing.xl,
       marginBottom: DESIGN_TOKENS.spacing.md,
     },
     emptyCtaWrap: {
