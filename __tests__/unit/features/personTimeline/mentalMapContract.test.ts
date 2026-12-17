@@ -70,15 +70,18 @@ describe('mentalMapContract MAP-02 spine-off (D-04)', () => {
 });
 
 describe('mentalMapContract MAP-01 Layout A (29-03-T1)', () => {
-  it('tall hero minHeight uses Math.max(280, height*0.52) and pot is 112 (D-01)', () => {
+  it('compact hero minHeight is 168 and pot is 56 (Phase 35 D-05 — supersedes tall MAP-01)', () => {
     const styles = readRepoFile(
       'features/personTimeline/personTimeline.styles.ts',
     );
-    expect(styles).toMatch(
+    expect(styles).toMatch(/minHeight:\s*168\b/);
+    expect(styles).not.toMatch(
       /minHeight:\s*Math\.max\(\s*280\s*,\s*Math\.round\(\s*height\s*\*\s*0\.52\s*\)\s*\)/,
     );
-    expect(styles).toMatch(/width:\s*112/);
-    expect(styles).toMatch(/height:\s*112/);
+    expect(styles).toMatch(/width:\s*56/);
+    expect(styles).toMatch(/height:\s*56/);
+    expect(styles).not.toMatch(/width:\s*112/);
+    expect(styles).not.toMatch(/height:\s*112/);
   });
 
   it('FlashListRef + listRef + scrollToDiary CTA wired to scrollToOffset (D-02)', () => {
