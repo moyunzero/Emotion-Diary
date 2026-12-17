@@ -78,6 +78,9 @@ interface EntryCardProps {
 
 // 确保Android LayoutAnimation配置生效（在应用启动时执行）
 // 这个配置应该在应用启动时执行一次，但为了确保，我们在使用时也会检查
+/** First-frame rose ink floor while playing (ECHO-05 / D-02); call-site only. */
+const INK_PLAY_SEED = 0.1;
+
 const ensureLayoutAnimationEnabled = () => {
   if (Platform.OS === "android") {
     if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -212,7 +215,10 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
   const hasVisiblePreview = entry.content.trim().length > 0;
   const inkRatio =
     !isBurned && isThisEntryPlaying && hasVisiblePreview
-      ? inkProgressRatio(playbackPosition, playbackDuration)
+      ? Math.max(
+          inkProgressRatio(playbackPosition, playbackDuration),
+          INK_PLAY_SEED,
+        )
       : 0;
 
   // Weather strip opacity breath ~1.6s while playing; Reduce Motion → static (D-04 / D-06)
@@ -610,9 +616,7 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
             style={[
               styles.weatherStrip,
               { backgroundColor: weatherStripColor },
-              isThisEntryPlaying &&
-                reduceMotion &&
-                styles.weatherStripHighlight,
+              isThisEntryPlaying && styles.weatherStripHighlight,
               !reduceMotion && isThisEntryPlaying
                 ? { opacity: weatherBreathOpacity }
                 : null,
