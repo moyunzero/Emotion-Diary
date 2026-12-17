@@ -38,7 +38,6 @@
   "mentalMap": {
     "summary": "You once noted {{count}} entries; lately mostly {{weather}}.",
     "summarySparse": "You once noted {{count}} entries.",
-    "temperature": "Temperature · {{label}}",
     "weather": {
       "sunny": "Mild / fair",
       "cloudy": "Cool / overcast",

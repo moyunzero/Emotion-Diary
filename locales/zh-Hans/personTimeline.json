@@ -38,7 +38,6 @@
   "mentalMap": {
     "summary": "你曾经记下 {{count}} 笔；最近多是{{weather}}。",
     "summarySparse": "你曾经记下 {{count}} 笔。",
-    "temperature": "温度 · {{label}}",
     "weather": {
       "sunny": "偏暖",
       "cloudy": "微凉",
