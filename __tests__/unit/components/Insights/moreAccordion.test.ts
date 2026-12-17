@@ -77,4 +77,15 @@ describe('moreAccordion — deferred + forecast under More (D-22 / D-26)', () =>
       /if\s*\(\s*!expanded\s*\)[\s\S]{0,80}return\s+null/,
     );
   });
+
+  it('deferred module order is burn → OTD → healing → AI (D-10)', () => {
+    const burn = deferredSource.indexOf('<EmotionReleaseArchive');
+    const otd = deferredSource.indexOf('<OnThisDayInsightsCard');
+    const heal = deferredSource.indexOf('<HealingProgress');
+    const pod = deferredSource.indexOf('<EmotionPodcast');
+    expect(burn).toBeGreaterThan(-1);
+    expect(otd).toBeGreaterThan(burn);
+    expect(heal).toBeGreaterThan(otd);
+    expect(pod).toBeGreaterThan(heal);
+  });
 });
