@@ -39,13 +39,9 @@ export function createMoodFormStyles(
     },
     moodButton: {
       alignItems: 'center',
-      opacity: 0.5,
       flex: 1,
       maxWidth: 72,
       minHeight: 44,
-    },
-    moodButtonSelected: {
-      opacity: 1,
     },
     moodIconContainer: {
       marginBottom: DESIGN_TOKENS.spacing.sm,
@@ -54,10 +50,14 @@ export function createMoodFormStyles(
       width: 44,
       height: 44,
       borderRadius: 22,
+      borderWidth: 1,
+      borderColor: colors.border.light,
     },
     /** D-24 Record selected: brand circle + white icon (list badges unchanged). */
     moodIconContainerSelected: {
       backgroundColor: colors.brand,
+      borderWidth: 0,
+      borderColor: 'transparent',
     },
     moodLabel: {
       fontSize: DESIGN_TOKENS.fontSize.xs,
@@ -92,6 +92,13 @@ export function createMoodFormStyles(
       alignItems: 'center',
       justifyContent: 'center',
       marginTop: DESIGN_TOKENS.spacing.sm,
+      borderRadius: 22,
+    },
+    /** D-13: open/dock-visible mic — brand border + brand-soft fill */
+    micButtonActive: {
+      borderWidth: 1,
+      borderColor: colors.brand,
+      backgroundColor: colors.brandSoft,
     },
     deadlineContainer: {
       flexDirection: 'row',

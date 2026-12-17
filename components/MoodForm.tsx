@@ -245,10 +245,7 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
                     setMoodTipVisible(true);
                     triggerHaptic("light");
                   }}
-                  style={[
-                    styles.moodButton,
-                    isSelected && styles.moodButtonSelected,
-                  ]}
+                  style={styles.moodButton}
                   accessibilityRole="button"
                   accessibilityLabel={tRecord("moodSelector.accessibilityLabel", {
                     label: moodLabel,
@@ -324,7 +321,10 @@ const MoodFormComponent: React.FC<MoodFormProps> = ({
           />
           {onMicPress ? (
             <TouchableOpacity
-              style={styles.micButton}
+              style={[
+                styles.micButton,
+                micActive && styles.micButtonActive,
+              ]}
               onPress={onMicPress}
               accessibilityRole="button"
               accessibilityLabel={tRecord("mic.a11y")}
