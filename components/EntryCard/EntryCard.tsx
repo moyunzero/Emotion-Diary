@@ -300,6 +300,8 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
 
   const handleDelete = () => {
     void (async () => {
+      // D-06 / D-09: collapse same beat before Alert — no LayoutAnimation wait
+      setIsExpanded(false);
       const identity = formatEntryConfirmIdentity({
         timestamp: entry.timestamp,
         moodLevel: entry.moodLevel,
@@ -319,10 +321,10 @@ const EntryCardComponent: React.FC<EntryCardProps> = ({
         }),
         destructive: true,
       });
+      // D-08: cancel stays collapsed — do not setIsExpanded(true)
       if (!confirmed) return;
       triggerHaptic("error");
       deleteEntry(entry.id);
-      setIsExpanded(false);
       onMovedToRecycle?.();
     })();
   };
